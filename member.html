@@ -200,7 +200,7 @@ main{padding:26px 0 80px}
     var v=(document.getElementById("loginEmail").value||"").trim();
     var msg=document.getElementById("loginMsg");
     if(!/^\S+@\S+\.\S+$/.test(v)){msg.className="msg err-txt";msg.textContent="Please enter a valid email address";return;}
-    try{localStorage.setItem("mh_login_email",v);if(!localStorage.getItem(RET))localStorage.setItem(RET,"index.html");}catch(e){}
+    try{localStorage.setItem("mh_login_email",v);}catch(e){}
     try{
       var r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+"/member.html"})});
       if(r.ok){msg.className="msg ok-txt";msg.textContent="✓ Sign-in link sent. Open it on this browser to finish signing in.";}
@@ -209,7 +209,7 @@ main{padding:26px 0 80px}
     }catch(e){msg.className="msg err-txt";msg.textContent="Network error. Please try again.";}
   };
   window.goBack=function(){
-    var to="index.html";try{to=localStorage.getItem(RET)||"index.html";}catch(e){}
+    var to="index.html";try{to=localStorage.getItem(RET)||localStorage.getItem("mh_last_page")||"index.html";}catch(e){}
     location.href=to;
   };
   window.signOut=function(){
