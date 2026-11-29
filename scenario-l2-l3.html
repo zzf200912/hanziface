@@ -93,10 +93,10 @@ footer{text-align:center;color:#9ca3af;font-size:12px;padding:20px;line-height:1
   <div class="logo"><img src="hanziface-logo.svg" alt="HanziFace" style="height:40px;width:auto;display:block"></div>
   <span class="badge-prem">★ PREMIUM</span>
   <div class="sp"></div>
-  <div class="meta">L2–L3 日常 · 15 课</div>
+  <div class="meta">L2–L3 Daily · 15 lessons</div>
 </div></header>
 <main class="wrap">
-  <div class="levelbar">课程：<b id="lessonCount"></b> · 点击任一课进入，剧情分支随你的选择变化</div>
+  <div class="levelbar">Lessons: <b id="lessonCount"></b> · Click any lesson — the story branches with your choices</div>
   <div id="coursebar"></div>
   <div class="scene" id="scene"></div>
   <div class="trail" id="trail"></div>
@@ -108,7 +108,7 @@ footer{text-align:center;color:#9ca3af;font-size:12px;padding:20px;line-height:1
 <script>
 const ROLES={
 };
-const LEVEL_TAG={L2:"HSK2–3 · 日常生活",L3:"HSK3–4 · 自信表达"};
+const LEVEL_TAG={L2:"HSK2–3 · Daily life",L3:"HSK3–4 · Confident expression"};
 let COURSES=[
 ];
 let curLesson=0, path=[];
@@ -119,11 +119,11 @@ function lineHTML(d){
     <div class="zh">${d.zh}<button class="say" onclick="say('${d.zh.replace(/'/g,"\\'")}')">🔊</button></div>
     <div class="py">${d.py}</div><div class="en">${d.en}</div></div>`;
 }
-function nodeName(c,id){if(c.names&&c.names[id])return c.names[id];return {start:"开场",ending:"结局"}[id]||id}
+function nodeName(c,id){if(c.names&&c.names[id])return c.names[id];return {start:"Opening",ending:"Ending"}[id]||id}
 function openLesson(i){curLesson=i;path=["start"];render();window.scrollTo({top:0,behavior:"smooth"})}
 function render(){
   const c=COURSES[curLesson], story=c.story, cur=story[path[path.length-1]];
-  document.getElementById("lessonCount").textContent=COURSES.length+" 课（Premium）";
+  document.getElementById("lessonCount").textContent=COURSES.length+" lessons (Premium)";
   const groups={};
   COURSES.forEach((x,i)=>{(groups[x.level]=groups[x.level]||[]).push([x,i])});
   document.getElementById("coursebar").innerHTML=Object.keys(groups).map(lv=>`<div class="lvgroup"><div class="lvtitle"><span class="tag">${lv}</span>${LEVEL_TAG[lv]}</div><div class="coursebar">${groups[lv].map(([x,i])=>`<div class="c ${i===curLesson?"on":""}" onclick="openLesson(${i})"><span class="pro">PRO</span><b>${x.title}</b><span>${x.titleEn}</span></div>`).join("")}</div></div>`).join("");
@@ -135,28 +135,28 @@ function render(){
     const node=story[id];
     node.lines.forEach(d=>html+=lineHTML(d));
     if(node.culture)culture+=`<div class="culture">${node.culture}</div>`;
-    if(node!==cur&&node.prompt)html+=`<div class="prompt" style="opacity:.6"><div class="q">你选择了：${node.opts.find(o=>o.to===path[path.indexOf(id)+1])?.label||""}</div></div>`;
+    if(node!==cur&&node.prompt)html+=`<div class="prompt" style="opacity:.6"><div class="q">You chose: ${node.opts.find(o=>o.to===path[path.indexOf(id)+1])?.label||""}</div></div>`;
   });
   document.getElementById("dlg").innerHTML=html+culture;
   const names=path.map(id=>nodeName(c,id));
-  document.getElementById("trail").innerHTML="剧情路径：<b>"+names.join("</b><span class='sep'> → </span><b>")+"</b>";
+  document.getElementById("trail").innerHTML="Story path: <b>"+names.join("</b><span class='sep'> → </span><b>")+"</b>";
   const ctr=document.getElementById("controls");
   if(cur.end){
     markScenarioDone();
     const next=curLesson<COURSES.length-1;
-    ctr.innerHTML=`<div class="end"><div class="big">🎬</div><h2>剧情完成</h2>
-      <div class="paths">你走的是：<b>${names.slice(0,-1).join(" → ")}</b> 路线</div>
-      <p style="font-size:13px;color:var(--muted)">这一幕你读了 <b>${path.reduce((n,id)=>n+story[id].lines.length,0)}</b> 句真实对话，遇到 <b>${path.filter(id=>story[id].prompt).length}</b> 个选择点。<br>重来一次走另一条路线，对话内容会不同。</p>
+    ctr.innerHTML=`<div class="end"><div class="big">🎬</div><h2>Scene complete</h2>
+      <div class="paths">Your route: <b>${names.slice(0,-1).join(" → ")}</b></div>
+      <p style="font-size:13px;color:var(--muted)">In this scene you read <b>${path.reduce((n,id)=>n+story[id].lines.length,0)}</b> real dialogue lines and faced <b>${path.filter(id=>story[id].prompt).length}</b> choices.<br>Replay to take another route — the dialogue changes.</p>
       <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-red" onclick="restart()">↻ 重来，试试另一条路线</button>
-        <button class="btn btn-ghost" onclick="openCertModal()">🎓 领取结业证书</button>
-        ${next?'<button class="btn btn-ghost" onclick="openLesson('+(curLesson+1)+')">下一课：'+COURSES[curLesson+1].title+' →</button>':''}
+        <button class="btn btn-red" onclick="restart()">↻ Replay, try another route</button>
+        <button class="btn btn-ghost" onclick="openCertModal()">🎓 Get certificate</button>
+        ${next?'<button class="btn btn-ghost" onclick="openLesson('+(curLesson+1)+')">Next: '+COURSES[curLesson+1].title+' →</button>':''}
       </div></div>`;
   }else if(cur.prompt){
     ctr.innerHTML=`<div class="prompt"><div class="q">${cur.prompt.zh}<br><span style="font-weight:400;color:var(--muted);font-size:12px">${cur.prompt.en}</span></div>
       <div class="opts">${cur.opts.map((o,i)=>`<button class="opt" onclick="pick('${o.to}')"><span class="n">${i+1}</span>${o.label}<span class="sub">${o.en}</span></button>`).join("")}</div></div>`;
   }else{
-    ctr.innerHTML=`<button class="btn btn-red" onclick="pick('${cur.to}')">继续剧情 →</button>`;
+    ctr.innerHTML=`<button class="btn btn-red" onclick="pick('${cur.to}')">Continue →</button>`;
   }
 }
 function pick(to){path.push(to);render();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
@@ -169,13 +169,13 @@ function markScenarioDone(){try{let a=JSON.parse(localStorage.getItem(CERT_KEY_S
 function scenarioDoneCount(){try{return JSON.parse(localStorage.getItem(CERT_KEY_S)||"[]").length}catch(e){return 0}}
 function openCertModal(){
   const box=document.createElement("div");box.className="certmodal";
-  box.innerHTML='<div class="certcard"><h3>🎓 领取数字结业证书</h3>'+
-    '<p class="note">这是参与证明（纪念证书），非官方学历或资质认证。证书上的姓名仅保存在你的浏览器，不会上传。</p>'+
-    '<label>证书上的姓名 / Name on certificate</label>'+
+  box.innerHTML='<div class="certcard"><h3>🎓 Digital Certificate</h3>'+
+    '<p class="note">A certificate of participation (keepsake), not an official academic credential. Your name stays in your browser and is never uploaded.</p>'+
+    '<label>Name on certificate</label>'+
     '<input id="certName" placeholder="Your name" value="Learner">'+
-    '<div class="certmeta">已完成情境对话 <b>'+scenarioDoneCount()+'</b> 门 · 涵盖 HSK1–6+</div>'+
-    '<div class="certbtns"><button class="btn btn-ghost" onclick="this.closest(\'.certmodal\').remove()">取消</button>'+
-    '<button class="btn btn-red" onclick="downloadCert()">生成并下载 PNG</button></div></div>';
+    '<div class="certmeta"><b>'+scenarioDoneCount()+'</b> scenario lessons completed · HSK1–6+</div>'+
+    '<div class="certbtns"><button class="btn btn-ghost" onclick="this.closest(\'.certmodal\').remove()">Cancel</button>'+
+    '<button class="btn btn-red" onclick="downloadCert()">Generate & download PNG</button></div></div>';
   document.body.appendChild(box);
 }
 function downloadCert(){
