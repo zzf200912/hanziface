@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HanziFace · Login Diagnostics</title>
+<style>
+:root{color-scheme:dark}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1220;color:#dbe4f0;margin:0;padding:24px;line-height:1.7}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:22px;margin-bottom:4px}
+.sub{color:#94a3b8;font-size:13px;margin-bottom:20px}
+.box{background:#111c30;border:1px solid #26334a;border-radius:10px;padding:16px 18px;margin:14px 0}
+.box h3{margin:0 0 10px;font-size:14px;color:#fbbf24}
+.ok{color:#4ade80}.bad{color:#fb7185}.warn{color:#fbbf24}
+code{word-break:break-all;font-size:12px;background:#0a1020;padding:2px 6px;border-radius:4px;color:#cbd5e1}
+input{padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0a1020;color:#fff;width:min(340px,80vw)}
+button{padding:10px 18px;border-radius:8px;border:0;background:#fbbf24;color:#0b1220;font-weight:700;cursor:pointer;margin-left:8px}
+.row{margin:6px 0;font-size:14px}
+.label{color:#94a3b8;display:inline-block;min-width:130px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>HanziFace · 登录诊断 / Login Diagnostics</h1>
+<div class="sub">用这个页面发登录链接并点开，可看到每一步的状态，用来定位"登录后仍锁住"的原因。</div>
+
+<div class="box">
+<h3>0 · 发送登录链接（会跳回本页）</h3>
+<input id="email" placeholder="you@example.com">
+<button onclick="send()">Send sign-in link</button>
+<div id="sendmsg" class="row"></div>
+</div>
+
+<div class="box"><h3>1 · 当前 URL / 回调参数</h3><div id="s1"></div></div>
+<div class="box"><h3>2 · 登录会话 Session</h3><div id="s2"></div></div>
+<div class="box"><h3>3 · 用户身份 User</h3><div id="s3"></div></div>
+<div class="box"><h3>4 · 授权记录 Entitlements</h3><div id="s4"></div></div>
+<div class="box"><h3>5 · 内容读取测试</h3><div id="s5"></div></div>
+</div>
+
+<script>
+const URL="https://deyxyydabqtnjhggpwmt.supabase.co",
+      KEY="sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d",
+      SK="mh_auth_session";
+const $ = id => document.getElementById(id);
+function row(box,label,val,cls){ $(box).innerHTML += '<div class="row"><span class="label">'+label+'</span><code class="'+(cls||'')+'">'+val+'</code></div>'; }
+function hdr(tok){ return {"apikey":KEY,"Authorization":"Bearer "+(tok||KEY)}; }
+let session=null;
+function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
+function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }
+function parseHash(){
+  const h=location.hash||"";
+  if(h.indexOf("access_token=")<0) return false;
+  const p=new URLSearchParams(h.replace(/^#/,""));
+  const t=p.get("access_token"); if(!t) return false;
+  session={access_token:t,refresh_token:p.get("refresh_token")||"",expires_in:+(p.get("expires_in")||3600)}; save();
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  return true;
+}
+async function api(path,retry){
+  const r=await fetch(URL+path,{headers:hdr(session&&session.access_token)});
+  if(r.status===401&&!retry&&session&&session.refresh_token){
+    const rr=await fetch(URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:hdr(),body:JSON.stringify({refresh_token:session.refresh_token})});
+    if(rr.ok){ const j=await rr.json(); session={access_token:j.access_token,refresh_token:j.refresh_token||session.refresh_token,expires_in:3600}; save(); return api(path,true); }
+  }
+  return r.ok ? await r.json() : null;
+}
+window.send=async function(){
+  const v=($("email").value||"").trim();
+  if(!/^\S+@\S+\.\S+$/.test(v)){ $("sendmsg").textContent="请输入有效邮箱"; return; }
+  const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+location.pathname})});
+  $("sendmsg").textContent = r.ok ? "已发送，去邮箱点链接后本页会自动刷新 ✓" : "发送失败 HTTP "+r.status;
+};
+async function run(){
+  row("s1","完整 URL", location.href, "");
+  const hasHash = (location.hash||"").indexOf("access_token=")>=0;
+  row("s1","hash 含 access_token", hasHash?"是":"否", hasHash?"ok":"bad");
+  row("s1","URL 含 ?code=", (location.search||"").indexOf("code=")>=0?"是":"否", "warn");
+  restore();
+  const just = parseHash();
+  row("s2","本次 parseHash", just?"成功（token 已存）":"失败（hash 里没有 token）", just?"ok":"bad");
+  row("s2","Session 已建立", session?"是 · token 长度 "+session.access_token.length:"否", session?"ok":"bad");
+  if(!session){ row("s3","跳过","未登录，无法查用户","warn"); return; }
+  const user = await api("/auth/v1/user");
+  if(!user){ row("s3","User","获取失败（token 无效）","bad"); return; }
+  row("s3","邮箱", user.email, "ok");
+  row("s3","User ID", user.id, "ok");
+  const ent = await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
+  const e = ent && ent[0];
+  row("s4","记录存在", e?"是":"否（查不到授权行）", e?"ok":"bad");
+  if(e){
+    row("s4","plan", e.plan, e.plan==="pro"||e.plan==="premium"?"ok":"bad");
+    row("s4","paid_at", e.paid_at||"(空)", e.paid_at?"ok":"bad");
+    row("s4","expires_at", e.expires_at||"(空)", "warn");
+    const active = !!(e.paid_at && (!e.expires_at || new Date(e.expires_at)>new Date()));
+    row("s4","是否有效", active?"是":"否（已过期或未付款）", active?"ok":"bad");
+  }
+  for(const k of ["graded-readers-v1","chinese-skills-v1","pro-culture-ip-v1"]){
+    const rows = await api("/rest/v1/premium_content?select=key&key=eq."+k);
+    row("s5",k, rows&&rows.length?"可读 ✓":"读不到 ✗", rows&&rows.length?"ok":"bad");
+  }
+}
+run();
+</script>
+</body>
+</html>
