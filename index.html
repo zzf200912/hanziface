@@ -1858,5 +1858,32 @@ var _viewParam=new URLSearchParams(location.search).get("view");
 go(_viewParam==="pricing"?"pricing":"home");
 AUTH.init().then(function(){ if(currentView) go(currentView, cur?cur.id:undefined); });
 </script>
+<script>
+/* 从已登录首页点进任何站内课程页时，把 session 放进 hash 带过去，避免跨窗口/无痕隔离导致锁住 */
+(function(){
+  function attach(){
+    var links=document.querySelectorAll('a[href]');
+    for(var i=0;i<links.length;i++){
+      (function(a){
+        if(a.__hfBound) return; a.__hfBound=true;
+        a.addEventListener('click',function(){
+          var href=a.getAttribute('href')||'';
+          if(!href || /^(https?:|mailto:|tel:|#|\/\/)/i.test(href)) return;
+          if(!/\.html($|[?#])/.test(href)) return;
+          try{
+            var raw=localStorage.getItem('mh_auth_session');
+            if(!raw) return;
+            var sep=href.indexOf('#')>=0?'&':'#';
+            a.setAttribute('href', href+sep+'hf_session='+encodeURIComponent(raw));
+          }catch(e){}
+        });
+      })(links[i]);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach); else attach();
+  // 视图切换(go)会重绘卡片，补一次延迟挂载
+  setTimeout(attach,300);
+})();
+</script>
 </body>
 </html>
