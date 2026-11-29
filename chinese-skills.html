@@ -203,7 +203,7 @@ footer a{color:#e8c96b;text-decoration:none}
       document.getElementById("grMsg").textContent=msg;
     }catch(e){ document.getElementById("grMsg").textContent="Network error. Please try again."; }
   };
-  function unlock(){ try{localStorage.setItem("mh_done_chinese-skills","1");}catch(e){} const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; render(); }
+  function unlock(){ try{localStorage.setItem("mh_done_chinese-skills","1");}catch(e){} try{var _t=(DATA&&DATA.sections||[]).length;if(_t>0)localStorage.setItem("mh_total_chinese-skills",String(_t));}catch(e){} const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; render(); }
   function previewData(){ return {
     title:"Chinese Skills Lab",
     sections:[
@@ -260,6 +260,7 @@ footer a{color:#e8c96b;text-decoration:none}
     if(curSec>=secs.length) curSec=0;
     const tabs=secs.map((s,i)=>'<button data-i="'+i+'" class="'+(curSec===i?"on":"")+'">'+esc(s.nameEn)+'</button>').join('');
     const s=secs[curSec];
+    try{var _k="mh_read_chinese-skills",_a=JSON.parse(localStorage.getItem(_k)||"[]");if(!Array.isArray(_a))_a=[];var _id=s.id||String(curSec);if(_a.indexOf(_id)<0){_a.push(_id);localStorage.setItem(_k,JSON.stringify(_a));}}catch(e){}
     let body="";
     if(s.type==="tones"){
       body='<div class="tones">'+s.items.map((it,i)=>'<div class="tone-card" data-i="'+i+'"><span class="tn">Tone '+it.tone+'</span><div class="ch">'+esc(it.char)+'</div><div class="py">'+esc(it.py)+'</div><div class="en">'+esc(it.en)+'</div><div class="note">'+esc(it.note||"")+'</div></div>').join('')+'</div>';

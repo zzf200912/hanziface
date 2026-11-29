@@ -57,6 +57,8 @@ main{padding:26px 0 80px}
 .dot.todo{background:#d1d5db}
 .progress-row .nm{flex:1}
 .progress-row .st{font-size:12px;color:var(--muted)}
+.progress-row .bar{display:inline-block;width:54px;height:6px;border-radius:6px;background:#e8eaed;overflow:hidden;vertical-align:middle;margin-left:8px}
+.progress-row .bar i{display:block;height:100%;border-radius:6px;background:var(--gold)}
 .backbar{display:none;background:#fff8e6;border:1px solid #f0d998;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:14px}
 .backbar.on{display:block}
 .backbar button{margin-left:12px}
@@ -130,12 +132,12 @@ main{padding:26px 0 80px}
       KEY="sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d",
       SK="mh_auth_session", RET="mh_login_return",
       PAGES=[
-        {key:"graded-readers",name:"Graded Readers · HSK 1–6",url:"graded-readers.html"},
-        {key:"chinese-skills",name:"Chinese Skills Lab",url:"chinese-skills.html"},
-        {key:"culture-ip",name:"Culture IP Lab",url:"culture-ip.html"},
-        {key:"news-ip",name:"China in Focus · News Lab",url:"news-ip.html"},
-        {key:"poetry-ip",name:"Poetry Lab",url:"poetry-ip.html"},
-        {key:"idiom-ip",name:"Idiom Lab",url:"idiom-ip.html"}
+        {key:"graded-readers",name:"Graded Readers · HSK 1–6",url:"graded-readers.html",total:58},
+        {key:"chinese-skills",name:"Chinese Skills Lab",url:"chinese-skills.html",total:5},
+        {key:"culture-ip",name:"Culture IP Lab",url:"culture-ip.html",total:4},
+        {key:"news-ip",name:"China in Focus · News Lab",url:"news-ip.html",total:8},
+        {key:"poetry-ip",name:"Poetry Lab",url:"poetry-ip.html",total:10},
+        {key:"idiom-ip",name:"Idiom Lab",url:"idiom-ip.html",total:10}
       ];
   var session=null,user=null;
   function hdr(tok){return {"apikey":KEY,"Authorization":"Bearer "+(tok||(session&&session.access_token)||KEY)};}
@@ -171,17 +173,23 @@ main{padding:26px 0 80px}
     if(r.status===401&&!retry){if(await refresh())return api(path,true);}
     if(!r.ok)return null;return await r.json();
   }
-  function progressDone(key){
-    try{return !!localStorage.getItem("mh_done_"+key);}catch(e){return false;}
+  function progressStat(key,fallback){
+    var read=[],total=fallback;
+    try{var a=JSON.parse(localStorage.getItem("mh_read_"+key)||"[]");if(Array.isArray(a))read=a;}catch(e){}
+    try{var t=localStorage.getItem("mh_total_"+key);if(t&&+t>0)total=+t;}catch(e){}
+    var done=Math.min(read.length,total);
+    return {done:done,total:total};
   }
   function renderProgress(){
     var box=document.getElementById("progressList"); box.innerHTML="";
     PAGES.forEach(function(p){
-      var done=progressDone(p.key);
+      var st=progressStat(p.key,p.total);
+      var pct=st.total?Math.round(st.done/st.total*100):0;
+      var label=st.done===0?"Not started":(st.done>=st.total?st.total+" / "+st.total+" · Done":st.done+" / "+st.total);
       var d=document.createElement("div"); d.className="progress-row";
-      d.innerHTML='<span class="dot '+(done?"done":"todo")+'"></span>'+
+      d.innerHTML='<span class="dot '+(st.done?"done":"todo")+'"></span>'+
         '<span class="nm"><a href="'+p.url+'" style="color:var(--ink);text-decoration:none">'+p.name+'</a></span>'+
-        '<span class="st">'+(done?"✓ Started":"Not started")+'</span>';
+        '<span class="st">'+label+'<span class="bar"><i style="width:'+pct+'%"></i></span></span>';
       box.appendChild(d);
     });
   }

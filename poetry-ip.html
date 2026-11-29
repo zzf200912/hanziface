@@ -164,7 +164,7 @@ footer a{color:#e8c96b;text-decoration:none}
       document.getElementById("grMsg").textContent=msg;
     }catch(e){ document.getElementById("grMsg").textContent="Network error. Please try again."; }
   };
-  function unlock(){ try{localStorage.setItem("mh_done_poetry-ip","1");}catch(e){} const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; renderList(); }
+  function unlock(){ try{localStorage.setItem("mh_done_poetry-ip","1");}catch(e){} try{var _t=(DATA&&DATA.levels||[]).reduce(function(n,l){return n+(l.stories||[]).length;},0);if(_t>0)localStorage.setItem("mh_total_poetry-ip",String(_t));}catch(e){} const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; renderList(); }
   function previewData(){
     return {title:"Poems That Sing",levels:[{level:"启蒙必读 · Beginner",label:"HSK 2–3 (preview)",stories:[{
       id:"poem-1",title:"静夜思",titleEn:"Quiet Night Thoughts",author:"李白 · Li Bai",minutes:2,theme:["nature"],
@@ -304,6 +304,7 @@ footer a{color:#e8c96b;text-decoration:none}
     return null;
   }
   function openStory(id){
+    try{var _k="mh_read_poetry-ip",_a=JSON.parse(localStorage.getItem(_k)||"[]");if(!Array.isArray(_a))_a=[];if(_a.indexOf(id)<0){_a.push(id);localStorage.setItem(_k,JSON.stringify(_a));}}catch(e){}
     if(playing || document.querySelector(".para.speaking")) stopPlay();
     const f=findStory(id); if(!f) return;
     const s=f.s, l=f.l;
