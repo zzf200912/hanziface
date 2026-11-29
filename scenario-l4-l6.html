@@ -247,7 +247,7 @@ if(COURSES.length) render();
 /* ===== Supabase 用户级鉴权：未登录/未付款 → gate 保留；已付款 → 拉内容并移除 gate ===== */
 (function(){
   const URL="https://deyxyydabqtnjhggpwmt.supabase.co", KEY="sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d", SK="mh_auth_session", CONTENT_KEY="scenario-l4-l6";
-  const headers=function(tok){return {"apikey":KEY,"Authorization":"Bearer "+(tok||KEY)}};
+  const headers=function(tok){return {"apikey":KEY,"Authorization":"Bearer "+(tok||(session&&session.access_token)||KEY)}};
   let session=null, user=null;
   function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
   function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }

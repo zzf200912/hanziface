@@ -45,7 +45,7 @@ const URL="https://deyxyydabqtnjhggpwmt.supabase.co",
       SK="mh_auth_session";
 const $ = id => document.getElementById(id);
 function row(box,label,val,cls){ $(box).innerHTML += '<div class="row"><span class="label">'+label+'</span><code class="'+(cls||'')+'">'+val+'</code></div>'; }
-function hdr(tok){ return {"apikey":KEY,"Authorization":"Bearer "+(tok||KEY)}; }
+function hdr(tok){ return {"apikey":KEY,"Authorization":"Bearer "+(tok||(session&&session.access_token)||KEY)}; }
 let session=null;
 function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
 function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }
