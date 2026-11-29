@@ -69,6 +69,7 @@ async function api(path,retry){
 window.send=async function(){
   const v=($("email").value||"").trim();
   if(!/^\S+@\S+\.\S+$/.test(v)){ $("sendmsg").textContent="请输入有效邮箱"; return; }
+  try{localStorage.setItem("mh_login_email",v);}catch(e){}
   const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+location.pathname})});
   $("sendmsg").textContent = r.ok ? "已发送，去邮箱点链接后本页会自动刷新 ✓" : "发送失败 HTTP "+r.status;
 };

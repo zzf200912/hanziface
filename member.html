@@ -78,6 +78,7 @@ main{padding:26px 0 80px}
   👋 Welcome back. You can <button class="btn btn-gold" onclick="goBack()">Return to where you were →</button>
 </div>
 
+<div id="authError" style="display:none;max-width:760px;margin:14px auto;padding:14px 18px;border:2px solid #cc2222;background:#fff5f5;color:#6d1010;border-radius:12px;font:15px/1.6 system-ui,sans-serif"></div>
 <div class="signedin" id="signedin">
   <div class="big" id="siBig">✓ Signed in</div>
   <div class="sub" id="siSub"></div>
@@ -141,8 +142,20 @@ main{padding:26px 0 80px}
   function restore(){try{var r=localStorage.getItem(SK);if(r)session=JSON.parse(r);}catch(e){}}
   function save(){try{localStorage.setItem(SK,JSON.stringify(session));}catch(e){}}
   function parseHash(){
-    var h=location.hash||""; if(h.indexOf("access_token=")<0)return false;
-    var p=new URLSearchParams(h.replace(/^#/,"")); var t=p.get("access_token"); if(!t)return false;
+    var h=location.hash||"";
+    var p=new URLSearchParams(h.replace(/^#/,""));
+    if(p.get("error")){
+      var code=p.get("error_code")||p.get("error")||"";
+      var box=document.getElementById("authError");
+      box.innerHTML='<b>Sign-in link could not be used ('+code+').</b><br>'+
+        'Mail apps often open the link once for security scanning, which consumes this one-time link. '+
+        'Enter your email below and send a fresh link, then open it in this same browser.';
+      box.style.display="block";
+      try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+      return;
+    }
+    if(h.indexOf("access_token=")<0)return false;
+    var t=p.get("access_token"); if(!t)return false;
     session={access_token:t,refresh_token:p.get("refresh_token")||"",expires_in:+(p.get("expires_in")||3600)}; save();
     try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
     return true;
@@ -187,6 +200,7 @@ main{padding:26px 0 80px}
     var v=(document.getElementById("loginEmail").value||"").trim();
     var msg=document.getElementById("loginMsg");
     if(!/^\S+@\S+\.\S+$/.test(v)){msg.className="msg err-txt";msg.textContent="Please enter a valid email address";return;}
+    try{localStorage.setItem("mh_login_email",v);}catch(e){}
     try{
       var r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+"/member.html"})});
       if(r.ok){msg.className="msg ok-txt";msg.textContent="✓ Sign-in link sent. Open it on this browser to finish signing in.";}

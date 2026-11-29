@@ -209,6 +209,56 @@
 </style>
 </head>
 <body data-page-node-id="Z9qv1LgbSkutCZnDo4tUTC">
+<script>
+/* Magic-link callback guard: if Supabase redirects to the Site URL (homepage)
+   instead of /member.html, catch the token here and forward to the member center. */
+(function(){
+  var h=location.hash||"";
+  var p=new URLSearchParams(h.replace(/^#/,""));
+
+  if(p.get("error")){
+    var code=p.get("error_code")||p.get("error")||"";
+    var saved="";try{saved=localStorage.getItem("mh_login_email")||"";}catch(e){}
+    var box=document.createElement("div");
+    box.style.cssText="position:fixed;z-index:99999;left:50%;top:16px;transform:translateX(-50%);width:min(92vw,680px);background:#fff5f5;border:2px solid #cc2222;color:#6d1010;padding:16px 20px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.28);font:15px/1.6 system-ui,sans-serif";
+    box.innerHTML='<b>Sign-in link could not be used ('+code+').</b><br>'+
+      'Mail apps often open the link once for security scanning, which consumes this one-time link. '+
+      'Request a fresh link and open it in this same browser.<br>'+
+      '<button id="hfResend" style="margin-top:10px;padding:8px 14px;border:0;border-radius:8px;background:#c62828;color:#fff;font-weight:700;cursor:pointer">Resend sign-in link</button> '+
+      '<button id="hfDismiss" style="margin-top:10px;padding:8px 14px;border:1px solid #cc2222;border-radius:8px;background:#fff;color:#6d1010;cursor:pointer">Dismiss</button>';
+    (document.body||document.documentElement).appendChild(box);
+    document.getElementById("hfDismiss").onclick=function(){box.remove();};
+    document.getElementById("hfResend").onclick=async function(){
+      if(!saved){box.innerHTML='<b>No saved email on this browser.</b> Enter your email on the sign-in form first.';return;}
+      try{
+        var r=await fetch("https://deyxyydabqtnjhggpwmt.supabase.co/auth/v1/otp",{
+          method:"POST",
+          headers:{"apikey":"sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d","Content-Type":"application/json"},
+          body:JSON.stringify({email:saved,create_user:true,email_redirect_to:location.origin+"/member.html"})
+        });
+        var j={};try{j=await r.json();}catch(e){}
+        box.innerHTML=r.ok?('<b>\u2713 A fresh link was sent to '+saved+'.</b> Open it in this same browser.'):
+          ('<b>Could not resend: '+(j.error_code||("http_"+r.status))+'</b>');
+      }catch(e){box.innerHTML='<b>Network error \u2014 please try again.</b>';}
+    };
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+    return;
+  }
+
+  if(p.get("access_token")){
+    try{
+      localStorage.setItem("mh_auth_session",JSON.stringify({
+        access_token:p.get("access_token"),
+        refresh_token:p.get("refresh_token")||"",
+        expires_in:+(p.get("expires_in")||3600)
+      }));
+      localStorage.setItem("mh_login_return","index.html");
+    }catch(e){}
+    location.replace("/member.html");
+    return;
+  }
+})();
+</script>
 
 <header data-page-node-id="dyjeZUqlE095aj8KtyUPk2">
   <div data-page-node-id="SqlN1c0kkhNGEGyX0w4l8S" class="wrap nav">

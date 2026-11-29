@@ -280,6 +280,7 @@ if(COURSES.length) render();
   window.__scSendLink=async function(){
     const el=document.getElementById("scLoginEmail"), v=(el||{}).value||"";
     if(!/^\S+@\S+\.\S+$/.test(v)){ document.getElementById("scLoginMsg").textContent="Please enter a valid email address"; return; }
+    try{localStorage.setItem("mh_login_email",v);}catch(e){}
     try{
       try{localStorage.setItem("mh_login_return",location.pathname+location.search);}catch(e){}
       const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:headers(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+'/member.html'})});
