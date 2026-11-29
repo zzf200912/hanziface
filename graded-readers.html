@@ -219,6 +219,11 @@ footer a{color:#e8c96b;text-decoration:none}
     next();
   }
   // 单句朗读：停止全文队列，仅高亮当前句
+  function fallbackCopy(txt, done){
+    try{ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.removeChild(ta); done(); }
+    catch(e){ alert("Copy not supported in this browser."); }
+  }
   function speakOne(text, el){
     if(!("speechSynthesis" in window)){ alert("Audio is not supported in this browser."); return; }
     playToken++; playing=false; setPlayBtn();
@@ -297,12 +302,27 @@ footer a{color:#e8c96b;text-decoration:none}
     }).join("");
     document.getElementById("app").innerHTML=
       '<div class="reader"><div class="top"><button class="back" id="backBtn">← All stories</button></div><h2>'+s.title+'</h2><div class="sub">'+s.titleEn+' · '+l.level+' · '+s.minutes+' min</div>'+
-      '<div class="ctrl"><button class="play" id="playAll">▶ Listen to full story</button><button id="tPy" class="'+(showPy?"on":"")+'">拼音 Pinyin</button><button id="tEn" class="'+(showEn?"on":"")+'">English</button><button id="printBtn">🖨 Print / PDF</button></div>'+
+      '<div class="ctrl"><button class="play" id="playAll">▶ Listen to full story</button><button id="tPy" class="'+(showPy?"on":"")+'">拼音 Pinyin</button><button id="tEn" class="'+(showEn?"on":"")+'">English</button><button id="copyBtn">⧉ Copy text</button><button id="csvBtn">↓ Vocabulary CSV</button><button id="printBtn">🖨 Print / PDF</button></div>'+
       paras+
       '<div class="vocab"><h3>Key words · 生词</h3>'+vocab+'</div>'+
       '<div class="quiz"><h3>Comprehension · 阅读理解</h3>'+quiz+'<div id="quizDone"></div></div></div>';
     document.getElementById("backBtn").onclick=function(){ if(playing) stopPlay(); renderList(); };
     document.getElementById("printBtn").onclick=function(){ window.print(); };
+    document.getElementById("copyBtn").onclick=function(){
+      const txt=s.paragraphs.map(p=>p.zh).join("\n")+"\n\n"+s.vocab.map(v=>v.w+" "+v.py+" — "+v.en).join("\n");
+      const btn=this;
+      const done=function(){ btn.textContent="✓ Copied"; setTimeout(function(){ btn.textContent="⧉ Copy text"; },1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){ fallbackCopy(txt,done); }); }
+      else fallbackCopy(txt,done);
+    };
+    document.getElementById("csvBtn").onclick=function(){
+      const rows=[["Character","Pinyin","English"]].concat(s.vocab.map(v=>[v.w,v.py,v.en]));
+      const csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\r\n");
+      const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+      a.download="HanziFace_"+s.id+"_vocabulary.csv"; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); document.removeChild(a); },100);
+    };
     document.getElementById("playAll").onclick=function(){
       if(playing){ stopPlay(); return; }
       playing=true; setPlayBtn();
