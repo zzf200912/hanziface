@@ -113,12 +113,12 @@ main{padding:26px 0 80px}
 <div class="card">
   <h2>🚀 Explore lessons</h2>
   <div class="links">
-    <a href="graded-readers.html" class="prem"><div class="t">📖 Graded Readers</div><div class="d">58 leveled stories · HSK 1–6 · Premium</div></a>
-    <a href="chinese-skills.html" class="prem"><div class="t">🔤 Chinese Skills Lab</div><div class="d">Tones, radicals, strokes, pinyin · Premium</div></a>
-    <a href="culture-ip.html" class="pro"><div class="t">🎭 Culture IP Lab</div><div class="d">Ne Zha &amp; C-dramas · Pro</div></a>
-    <a href="news-ip.html" class="pro"><div class="t">📰 China in Focus</div><div class="d">News reading lab · Pro</div></a>
-    <a href="poetry-ip.html" class="pro"><div class="t">🎋 Poetry Lab</div><div class="d">Tang &amp; Song poems · Pro</div></a>
-    <a href="idiom-ip.html" class="pro"><div class="t">🏮 Idiom Lab</div><div class="d">Stories behind the words · Pro</div></a>
+    <a href="graded-readers" class="prem"><div class="t">📖 Graded Readers</div><div class="d">58 leveled stories · HSK 1–6 · Premium</div></a>
+    <a href="chinese-skills" class="prem"><div class="t">🔤 Chinese Skills Lab</div><div class="d">Tones, radicals, strokes, pinyin · Premium</div></a>
+    <a href="culture-ip" class="pro"><div class="t">🎭 Culture IP Lab</div><div class="d">Ne Zha &amp; C-dramas · Pro</div></a>
+    <a href="news-ip" class="pro"><div class="t">📰 China in Focus</div><div class="d">News reading lab · Pro</div></a>
+    <a href="poetry-ip" class="pro"><div class="t">🎋 Poetry Lab</div><div class="d">Tang &amp; Song poems · Pro</div></a>
+    <a href="idiom-ip" class="pro"><div class="t">🏮 Idiom Lab</div><div class="d">Stories behind the words · Pro</div></a>
   </div>
 </div>
 
@@ -246,7 +246,7 @@ main{padding:26px 0 80px}
     var a=e.target; while(a && a.tagName!=="A") a=a.parentNode;
     if(!a) return;
     var href=a.getAttribute("href")||"";
-    if(/\.html($|[?#])/.test(href)) a.href=withSession(href);
+    if(href && !/^(https?:|mailto:|\/\/|#)/.test(href)) a.href=withSession(href);
   });
   init();
 })();
