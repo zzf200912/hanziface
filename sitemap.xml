@@ -56,6 +56,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://hanziface.com/news-ip</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://hanziface.com/market-report</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
