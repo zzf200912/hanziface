@@ -208,9 +208,13 @@ main{padding:26px 0 80px}
         msg.textContent=j.error_code==="over_email_send_rate_limit"?"Too many requests. Please try again in about an hour.":"Could not send the link. Please try again.";}
     }catch(e){msg.className="msg err-txt";msg.textContent="Network error. Please try again.";}
   };
+  function withSession(to){
+    try{ if(session && to) to+=(to.indexOf("#")>=0?"&":"#")+"hf_session="+encodeURIComponent(JSON.stringify(session)); }catch(e){}
+    return to;
+  }
   window.goBack=function(){
     var to="index.html";try{to=localStorage.getItem(RET)||localStorage.getItem("mh_last_page")||"index.html";}catch(e){}
-    location.href=to;
+    location.href=withSession(to);
   };
   window.signOut=function(){
     try{localStorage.removeItem(SK);}catch(e){}
@@ -237,6 +241,13 @@ main{padding:26px 0 80px}
     document.getElementById("backbar").classList.add("on");
     renderProgress();
   }
+  document.addEventListener("click",function(e){
+    if(!session) return;
+    var a=e.target; while(a && a.tagName!=="A") a=a.parentNode;
+    if(!a) return;
+    var href=a.getAttribute("href")||"";
+    if(/\.html($|[?#])/.test(href)) a.href=withSession(href);
+  });
   init();
 })();
 </script>
