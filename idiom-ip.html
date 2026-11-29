@@ -134,6 +134,7 @@ footer a{color:#e8c96b;text-decoration:none}
   let session=null,user=null,DATA=null;
   function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
   function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }
+  function gateWhy(msg){ try{ var g=document.getElementById("gate"); if(!g)return; var b=g.querySelector(".gateWhy"); if(!b){b=document.createElement("div");b.className="gateWhy";b.style.cssText="margin-top:14px;font:12px/1.5 system-ui,sans-serif;color:#c9d3e0;opacity:.9";g.appendChild(b);} b.textContent=msg; }catch(e){} }
   function parseHash(){ const h=location.hash||""; if(h.indexOf("access_token=")<0) return false;
     const p=new URLSearchParams(h.replace(/^#/,"")); const t=p.get("access_token"); if(!t) return false;
     session={access_token:t,refresh_token:p.get("refresh_token")||"",expires_in:+(p.get("expires_in")||3600)}; save();
@@ -175,17 +176,18 @@ footer a{color:#e8c96b;text-decoration:none}
   async function init(){
     if(/[?&]preview=1/.test(location.search)){ const pt=document.getElementById("previewTip"); if(pt) pt.style.display="block"; DATA=previewData(); unlock(); return; }
     restore(); const justSignedIn=parseHash();
-    if(!session){ return; }
+    if(!session){ gateWhy("Not signed in on this browser."); return; }
     user=await api("/auth/v1/user");
-    if(!user){ try{localStorage.removeItem(SK)}catch(e){}; return; }
+    if(!user){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; return; }
     const ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
     const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
-    if(!(active&&ent[0].plan==="pro")){
+    if(!(active&&ent&&ent[0]&&ent[0].plan==="pro")){
       if(justSignedIn){ location.href="index.html?view=pricing"; }
+      gateWhy("Account: "+((ent&&ent[0]&&ent[0].plan)||"not found")+". This page needs Premium or Pro.");
       return;
     }
     const rows=await api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
-    if(!rows||!rows[0]||!rows[0].data) return;
+    if(!rows||!rows[0]||!rows[0].data){ gateWhy("Paid content could not be read."); return; }
     DATA=rows[0].data; unlock();
   }
 

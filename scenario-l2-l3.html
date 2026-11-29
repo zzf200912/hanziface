@@ -248,6 +248,7 @@ if(COURSES.length) render();
   let session=null, user=null;
   function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
   function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }
+  function gateWhy(msg){ try{ var g=document.getElementById("gate"); if(!g)return; var b=g.querySelector(".gateWhy"); if(!b){b=document.createElement("div");b.className="gateWhy";b.style.cssText="margin-top:14px;font:12px/1.5 system-ui,sans-serif;color:#c9d3e0;opacity:.9";g.appendChild(b);} b.textContent=msg; }catch(e){} }
   function parseHash(){ const h=location.hash||""; if(h.indexOf("access_token=")<0) return false;
     const p=new URLSearchParams(h.replace(/^#/,"")); const t=p.get("access_token"); if(!t) return false;
     session={access_token:t,refresh_token:p.get("refresh_token")||"",expires_in:+(p.get("expires_in")||3600)}; save();
@@ -299,15 +300,15 @@ if(COURSES.length) render();
   };
   async function init(){
     restore(); const fromHash=parseHash();
-    if(!session){ showLogin(); return; }
+    if(!session){ gateWhy("Not signed in on this browser."); showLogin(); return; }
     user=await api("/auth/v1/user");
-    if(!user){ try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
+    if(!user){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
     const ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
     const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
-    const entitled=!!(active&&(ent[0].plan==="premium"||ent[0].plan==="pro"));
-    if(!entitled){ showLogin(); return; }
+    const entitled=!!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"));
+    if(!entitled){ gateWhy("Account: "+((ent&&ent[0]&&ent[0].plan)||"not found")+". This page needs Premium or Pro."); showLogin(); return; }
     const rows=await api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
-    if(!rows||!rows[0]||!rows[0].data){ showLogin(); return; }
+    if(!rows||!rows[0]||!rows[0].data){ gateWhy("Paid content could not be read."); showLogin(); return; }
     ROLES=rows[0].data.roles||{}; COURSES=rows[0].data.courses||[];
     if(fromHash){ const g=document.getElementById("gate"); if(g){ g.remove(); document.body.style.overflow=""; } render(); }
     else unlock();
