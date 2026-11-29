@@ -978,7 +978,7 @@ const I18N = {
   "sec-path":{"en":"Your learning path","zh":"你的学习路径"},
   "sec-path-sub":{"en":"Each lesson = Scenario dialogue → Vocabulary → Quiz → Speaking → Certificate. Progress saves automatically.","zh":"每课 = 情景对话 → 生词 → 测验 → 口语 → 结课。进度自动保存。"},
   "sec-price":{"en":"Simple pricing","zh":"简单透明的价格"},
-  "sec-price-sub":{"en":"One-time annual payment. No subscription, no automatic renewal — price locked for life.","zh":"一次性年付，非订阅、不自动续费，价格终身锁定。"}
+  "sec-price-sub":{"en":"One-time payment. No subscription, no automatic renewal.","zh":"一次性付款，非订阅、不自动续费。"}
 };
 
 /* ================= 状态 ================= */
@@ -990,14 +990,13 @@ let cur = null, curStep = 0, quizState = [], speakOK = false, currentView = "hom
 const CONFIG = {
   SUPABASE_URL: "https://deyxyydabqtnjhggpwmt.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d",
-  PAYMENT_LINK: "https://pancake.waffo.ai/store/hanziface-w5tzycv1/product/PROD_5u78vscLzEULZydTyAHU3v?type=onetime&currency=USD", /* Waffo 正式支付链接（生产环境，$39/年）*/
+  PAYMENT_LINK: "https://pancake.waffo.ai/store/hanziface-w5tzycv1/product/PROD_5u78vscLzEULZydTyAHU3v?type=onetime&currency=USD", /* Waffo 正式支付链接（生产环境，$39 一次性 · premium）*/
   /* 2026-11-26：生产 webhook 与真实支付授权已验证通过，付款入口开放。
      付费内容的可见性始终由后端 entitlements 决定，与此开关无关。 */
   PAYMENTS_ENABLED: true,
   /* 价格本地化：本站产品以 USD 计价，
      故主价保留美元（与真实扣款一致），下方显示"约合本币"参考行，绝不暗示按本币扣款。
      汇率为近似参考值（非实时），更新处仅此一处。*/
-  PRICE_USD: 39,
   FX: { EUR:0.92, GBP:0.78, CNY:7.15, JPY:152, PLN:3.95, CZK:23.2 }
 };
 
@@ -1142,7 +1141,7 @@ const AUTH = {
 };
 function paywall(what){
   if(!AUTH.isLoggedIn()){ openLogin(what); return; }
-  toast(lang==="zh" ? "🔒 "+(what||"该内容")+" 属于 Premium，购买后即可解锁" : "🔒 "+(what||"This content")+" is Premium — purchase to unlock");
+  toast(lang==="zh" ? "🔒 "+(what||"该内容")+" 属于付费内容，购买后即可解锁" : "🔒 "+(what||"This content")+" is a paid feature — purchase to unlock");
   setTimeout(function(){ if(currentView!=="pricing") go("pricing"); }, 850);
 }
 
@@ -1302,21 +1301,21 @@ function renderHome(){
         <em>${lang==="zh"?"立即开始 →":"Start now →"}</em>
       </a>
       <a class="sh-card lock" href="scenario-l2-l3.html">
-        <div class="sh-tag">★ PRO</div>
+        <div class="sh-tag">★ PREMIUM</div>
         <b>L2–L3 · ${lang==="zh"?"日常汉语":"Everyday Chinese"}</b>
-        <span>15 ${lang==="zh"?"课 · 即将开放":"lessons · opening soon"}</span>
+        <span>15 ${lang==="zh"?"课 · HSK2–3":"lessons · HSK2–3"}</span>
         <em>🔒 ${lang==="zh"?"Premium":"Premium"}</em>
       </a>
       <a class="sh-card lock" href="scenario-l4-l6.html">
-        <div class="sh-tag">★ PRO</div>
+        <div class="sh-tag">★ PREMIUM</div>
         <b>L4–L6 · ${lang==="zh"?"进阶汉语":"Advanced Chinese"}</b>
-        <span>12 ${lang==="zh"?"课 · 即将开放":"lessons · opening soon"}</span>
+        <span>12 ${lang==="zh"?"课 · HSK4–6":"lessons · HSK4–6"}</span>
         <em>🔒 ${lang==="zh"?"Premium":"Premium"}</em>
       </a>
       <a class="sh-card lock" href="scenario-l7-l9.html">
-        <div class="sh-tag">★ PRO</div>
+        <div class="sh-tag">★ PREMIUM</div>
         <b>L7–L9 · ${lang==="zh"?"高阶汉语":"Mastery Chinese"}</b>
-        <span>12 ${lang==="zh"?"课 · 即将开放":"lessons · opening soon"}</span>
+        <span>12 ${lang==="zh"?"课 · HSK7–9":"lessons · HSK7–9"}</span>
         <em>🔒 ${lang==="zh"?"Premium":"Premium"}</em>
       </a>
     </div>
@@ -1338,7 +1337,7 @@ function renderCourses(){
       </div>`;
     }).join("");
     return `<div class="level-card ${lvLocked?"locked":""}">
-      <span class="lv-badge">${LEVELS[lv].name}${lvLocked?' <span class="lv-pro">★ PRO</span>':""}</span>
+      <span class="lv-badge">${LEVELS[lv].name}${lvLocked?' <span class="lv-pro">★ PREMIUM</span>':""}</span>
       <h3>${lang==="zh"?"":"Level "+lv.slice(1)+" · "}${LEVELS[lv].desc}</h3>
       <div class="desc">${LEVELS[lv].en}</div>
       <div class="lessons-mini">${rows}</div>
@@ -1371,16 +1370,16 @@ function renderPricing(){
       <button class="btn btn-ghost" onclick="go('courses')">Start free</button>
     </div>
     <div class="plan hot">
-      <h3>Premium</h3><div class="price">$39<small style="font-size:14px;color:#6b7280">/yr</small></div>
+      <h3>Premium</h3><div class="price">$39<small style="font-size:14px;color:#6b7280"> once</small></div>
       ${localPriceLine(39)}
-      <p style="font-size:12px;color:#9ca3af">One-time payment · no subscription · price locked for life</p>
+      <p style="font-size:12px;color:#9ca3af">One-time payment · no subscription · no auto-renewal</p>
       <ul>
         <li>Everything in Free</li>
         <li>All 51 scenario dialogues (L1–L9) unlocked</li>
         <li>Scenario L2–L3 daily (15) + L4–L6 advanced (12) + L7–L9 mastery (12)</li>
         <li>Full L1–L9 curriculum (HSK 3.0)</li>
         <li>AI speaking coach + tone scoring</li>
-        <li>Graded readers: HSK 1–6 stories with audio</li>
+        <li>Graded readers: 31 HSK 1–6 stories with audio</li>
         <li>Chinese Skills Lab: tones, radicals, stroke order & pinyin</li>
         <li>Export tools: vocabulary CSV, copy text & PDF</li>
         <li>Weekly new Culture-IP lessons</li>
@@ -1728,7 +1727,9 @@ function toggleLang(){
 
 /* 启动：先异步完成鉴权与内容拉取，再渲染（避免付费内容注入后视图不刷新） */
 document.getElementById("cta-start").textContent = t("cta-start");
-go("home");
+/* 支持从门禁页登录后深链到定价页 ?view=pricing */
+var _viewParam=new URLSearchParams(location.search).get("view");
+go(_viewParam==="pricing"?"pricing":"home");
 AUTH.init().then(function(){ if(currentView) go(currentView, cur?cur.id:undefined); });
 </script>
 </body>

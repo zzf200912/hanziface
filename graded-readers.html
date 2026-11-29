@@ -108,7 +108,7 @@ footer a{color:#e8c96b;text-decoration:none}
   </div>
 
   <div class="tip">🔊 Audio uses your device's built-in Chinese voice — works offline, no download needed. For the best result, open this page in Chrome or Edge.</div>
-  <div class="tip" id="previewTip" style="display:none;background:#eef2ff;border-color:#c7d2fe;color:#3730a3">You are viewing a free sample (HSK 1). <a href="index.html" style="color:#3730a3;font-weight:700;text-decoration:underline">Unlock all 6 levels with Premium →</a></div>
+  <div class="tip" id="previewTip" style="display:none;background:#eef2ff;border-color:#c7d2fe;color:#3730a3">You are viewing a free sample (HSK 1). <a href="index.html?view=pricing" style="color:#3730a3;font-weight:700;text-decoration:underline">Unlock all 6 levels with Premium →</a></div>
 
   <div id="app"></div>
 </main>
@@ -122,7 +122,7 @@ footer a{color:#e8c96b;text-decoration:none}
     <button onclick="window.__grSendLink()" style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:linear-gradient(135deg,#d4af37,#e8c96b);color:#0d203c;font-weight:700;font-size:15px;cursor:pointer">Send sign-in link →</button>
     <p id="grMsg" style="font-size:12px;color:#aab4c8;margin-top:12px;text-align:center"></p>
   </div>
-  <div style="margin-top:20px"><a class="btn" href="index.html">See Premium plans</a></div>
+  <div style="margin-top:20px"><a class="btn" href="index.html?view=pricing">See plans</a></div>
 </div></div>
 
 <script>
@@ -172,12 +172,15 @@ footer a{color:#e8c96b;text-decoration:none}
   }
   async function init(){
     if(/[?&]preview=1/.test(location.search)){ const pt=document.getElementById("previewTip"); if(pt) pt.style.display="block"; DATA=previewData(); unlock(); return; }
-    restore(); parseHash();
+    restore(); const justSignedIn=parseHash();
     if(!session){ return; }
     user=await api("/auth/v1/user");
     if(!user){ try{localStorage.removeItem(SK)}catch(e){}; return; }
     const ent=await api("/rest/v1/entitlements?select=plan,paid_at&user_id=eq."+encodeURIComponent(user.id));
-    if(!(ent&&ent[0]&&ent[0].plan==="premium"&&ent[0].paid_at)) return;
+    if(!(ent&&ent[0]&&ent[0].plan==="premium"&&ent[0].paid_at)){
+      if(justSignedIn){ location.href="index.html?view=pricing"; }
+      return;
+    }
     const rows=await api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
     if(!rows||!rows[0]||!rows[0].data) return;
     DATA=rows[0].data; unlock();
