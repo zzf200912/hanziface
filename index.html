@@ -58,6 +58,7 @@
   .nav-group-btn .caret{font-size:10px;opacity:.65}
   .nav-group-btn .pill{font-size:10px;font-weight:800;letter-spacing:.3px;padding:1px 6px;border-radius:999px;background:#f2e6c6;color:#8a6d1f}
   .nav-group-btn .pill.pro{background:#4b2e83;color:#fff}
+  .nav-drop .drop-incl{font-size:12px;font-weight:700;color:#7b4ea0;background:#f5effb;padding:7px 10px;border-radius:8px;margin:2px 0 4px}
   .nav-drop{display:none;position:absolute;top:calc(100% + 7px);left:0;min-width:245px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.14);padding:8px;z-index:80}
   .nav-group:hover>.nav-drop,.nav-group:focus-within>.nav-drop{display:block}
   .nav-drop .drop-label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:6px 10px 5px}
@@ -184,6 +185,8 @@
   .plan li{padding:6px 0;border-bottom:1px dashed var(--line)}
   .plan li::before{content:"✓ ";color:var(--green);font-weight:700}
   .plan li.n::before{content:"– ";color:#bbb}
+  .plan li.incl-hi{background:#f5effb;border:1px solid #e2d3f0;border-radius:8px;padding:9px 10px;margin-bottom:6px;color:#5b2c88}
+  .plan li.incl-hi::before{content:"★ ";color:#7b4ea0}
   .plan .local-price{font-size:13px;color:#0f766e;font-weight:700;margin:2px 0 0}
   .plan .local-price span{display:block;font-size:11px;color:#9ca3af;font-weight:400;margin-top:2px}
   .pay-note{max-width:900px;margin:16px auto 0;text-align:center;font-size:12px;color:#6b7280;line-height:1.7}
@@ -291,9 +294,9 @@
       </div>
     </div>
     <div class="nav-group">
-      <button class="nav-group-btn" type="button">Premium <span class="pill">$39</span> <span class="caret">▾</span></button>
+      <button class="nav-group-btn" type="button">Premium <span class="caret">▾</span></button>
       <div class="nav-drop">
-        <div class="drop-label">Premium Program · $39 / year</div>
+        <div class="drop-label">Premium Program</div>
         <a data-nav="readers" href="graded-readers.html">Graded Readers · HSK 1–6</a>
         <a data-nav="skills" href="chinese-skills.html">Chinese Skills Lab</a>
         <a href="scenario-l2-l3.html">Scenario Pack · L2–L3</a>
@@ -302,9 +305,10 @@
       </div>
     </div>
     <div class="nav-group">
-      <button class="nav-group-btn" type="button">Pro <span class="pill pro">$99</span> <span class="caret">▾</span></button>
+      <button class="nav-group-btn" type="button">Pro <span class="caret">▾</span></button>
       <div class="nav-drop">
-        <div class="drop-label">Pro Program · $99 / year</div>
+        <div class="drop-label">Pro Program</div>
+        <div class="drop-incl">✓ Everything in Premium, plus 4 exclusive labs:</div>
         <a data-nav="culture" href="culture-ip.html">Culture IP Lab</a>
         <a data-nav="news" href="news-ip.html">China News</a>
         <a data-nav="poetry" href="poetry-ip.html">Poetry Lab</a>
@@ -1490,7 +1494,7 @@ function renderPricing(){
       ${localPriceLine(99)}
       <p style="font-size:12px;color:#9ca3af">Annual access · everything in Premium, plus 4 Pro-only reading labs</p>
       <ul>
-        <li><b>Everything in Premium</b> — 51 dialogues, 58 graded readers, HSK 1–9 courses</li>
+        <li class="incl-hi"><b>Everything in Premium ($39 plan) — included</b><br>51 dialogues · 58 graded readers · all skills &amp; scenario packs · HSK mocks · export tools</li>
         <li><b>Culture IP Reading Lab</b> — Ne Zha &amp; hit C-dramas, scene by scene</li>
         <li><b>China in Focus · News Lab</b> — 8 leveled stories on modern China</li>
         <li><b>Poems That Sing · Poetry Lab</b> — 10 Tang &amp; Song classics, line by line</li>
