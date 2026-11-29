@@ -46,11 +46,23 @@
   body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
   .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
   header{background:var(--card);border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:50;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-  .nav{display:flex;align-items:center;gap:18px;height:64px}
+  .nav{display:flex;align-items:center;gap:12px;height:64px}
   .logo{font-size:22px;font-weight:800;color:var(--red);letter-spacing:.5px;cursor:pointer;white-space:nowrap}
   .logo span{color:var(--gold)}
-  .nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 12px;border-radius:8px;cursor:pointer}
+  .nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 9px;border-radius:8px;cursor:pointer}
   .nav a:hover,.nav a.active{background:var(--gold-light);color:var(--red-dark);font-weight:600}
+  /* grouped nav (Learn / Premium / Pro) */
+  .nav-group{position:relative}
+  .nav-group>.nav-group-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;font-family:inherit;font-size:15px;color:var(--ink);padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .nav-group>.nav-group-btn:hover,.nav-group:focus-within>.nav-group-btn{background:var(--gold-light);color:var(--red-dark);font-weight:600}
+  .nav-group-btn .caret{font-size:10px;opacity:.65}
+  .nav-group-btn .pill{font-size:10px;font-weight:800;letter-spacing:.3px;padding:1px 6px;border-radius:999px;background:#f2e6c6;color:#8a6d1f}
+  .nav-group-btn .pill.pro{background:#4b2e83;color:#fff}
+  .nav-drop{display:none;position:absolute;top:calc(100% + 7px);left:0;min-width:245px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.14);padding:8px;z-index:80}
+  .nav-group:hover>.nav-drop,.nav-group:focus-within>.nav-drop{display:block}
+  .nav-drop .drop-label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:6px 10px 5px}
+  .nav-drop a{display:block;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .nav-drop a:hover{background:var(--gold-light);color:var(--red-dark);font-weight:600}
   .spacer{flex:1}
   .btn{display:inline-block;border:none;cursor:pointer;font-size:15px;font-weight:600;padding:9px 22px;border-radius:999px;transition:.15s}
   .btn-red{background:var(--red);color:#fff}
@@ -270,15 +282,35 @@
     <div data-page-node-id="LzESffyao6f4nOViClLuqA" class="logo" onclick="go('home')"><!--pnid:e7pvjqdVnOSGlRjch5dZoT--><img src="hanziface-logo.svg" alt="HanziFace" style="height:46px;width:auto;display:block"></div>
     <a data-page-node-id="Cpd7t3zH9AwdGV2RG7Fmp9" data-nav="home" onclick="go('home')"><!--pnid:YK28eAUvPQsP965wo1qSeJ-->Home</a>
     <a data-page-node-id="jolIWWHn1pQxk81fgNrao9" data-nav="courses" onclick="go('courses')"><!--pnid:u0uarUZcr96eBou8SBe0yy-->Courses</a>
-    <a data-nav="stories" href="scenario-l1.html">Scenarios</a>
-    <a data-nav="readers" href="graded-readers.html">Readers</a>
-    <a data-nav="skills" href="chinese-skills.html">Skills</a>
-    <a data-nav="culture" href="culture-ip.html">Culture IP</a>
-    <a data-nav="news" href="news-ip.html">China News</a>
-    <a data-nav="poetry" href="poetry-ip.html">Poetry</a>
-    <a data-nav="idiom" href="idiom-ip.html">Idioms</a>
-    <a data-page-node-id="bMDRC8fu7caZjtZltsrNBD" data-nav="mock" onclick="go('mock')"><!--pnid:2ocPjJ4uBo1k9EDwygJqjy-->HSK Mock</a>
-    <a data-nav="review" onclick="go('review')">Review</a>
+    <div class="nav-group">
+      <button class="nav-group-btn" type="button">Learn <span class="caret">▾</span></button>
+      <div class="nav-drop">
+        <a data-nav="stories" href="scenario-l1.html">Scenarios · HSK 1–2</a>
+        <a data-nav="mock" onclick="go('mock')">HSK Mock</a>
+        <a data-nav="review" onclick="go('review')">Review</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" type="button">Premium <span class="pill">$39</span> <span class="caret">▾</span></button>
+      <div class="nav-drop">
+        <div class="drop-label">Premium Program · $39 / year</div>
+        <a data-nav="readers" href="graded-readers.html">Graded Readers · HSK 1–6</a>
+        <a data-nav="skills" href="chinese-skills.html">Chinese Skills Lab</a>
+        <a href="scenario-l2-l3.html">Scenario Pack · L2–L3</a>
+        <a href="scenario-l4-l6.html">Scenario Pack · L4–L6</a>
+        <a href="scenario-l7-l9.html">Scenario Pack · L7–L9</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-btn" type="button">Pro <span class="pill pro">$99</span> <span class="caret">▾</span></button>
+      <div class="nav-drop">
+        <div class="drop-label">Pro Program · $99 / year</div>
+        <a data-nav="culture" href="culture-ip.html">Culture IP Lab</a>
+        <a data-nav="news" href="news-ip.html">China News</a>
+        <a data-nav="poetry" href="poetry-ip.html">Poetry Lab</a>
+        <a data-nav="idiom" href="idiom-ip.html">Idiom Lab</a>
+      </div>
+    </div>
     <a data-page-node-id="JqS6Mj1oHDRgeHa8pJFQqp" data-nav="pricing" onclick="go('pricing')"><!--pnid:vtHI7giczKOECmNNWwWtJF-->Pricing</a>
     <a href="member.html" title="Sign in / My learning">My Learning</a>
     <div data-page-node-id="jddZqGaWso2R0tw3uN2BV4" class="spacer"></div>
