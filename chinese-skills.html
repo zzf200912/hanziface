@@ -213,8 +213,9 @@ footer a{color:#e8c96b;text-decoration:none}
     if(!session){ return; }
     user=await api("/auth/v1/user");
     if(!user){ try{localStorage.removeItem(SK)}catch(e){}; return; }
-    const ent=await api("/rest/v1/entitlements?select=plan,paid_at&user_id=eq."+encodeURIComponent(user.id));
-    if(!(ent&&ent[0]&&ent[0].plan==="premium"&&ent[0].paid_at)){
+    const ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
+    const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
+    if(!(active&&(ent[0].plan==="premium"||ent[0].plan==="pro"))){
       if(justSignedIn){ location.href="index.html?view=pricing"; }
       return;
     }

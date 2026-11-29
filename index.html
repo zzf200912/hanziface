@@ -218,6 +218,7 @@
     <a data-nav="stories" href="scenario-l1.html">Scenarios</a>
     <a data-nav="readers" href="graded-readers.html">Readers</a>
     <a data-nav="skills" href="chinese-skills.html">Skills</a>
+    <a data-nav="culture" href="culture-ip.html">Culture IP</a>
     <a data-page-node-id="bMDRC8fu7caZjtZltsrNBD" data-nav="mock" onclick="go('mock')"><!--pnid:2ocPjJ4uBo1k9EDwygJqjy-->HSK Mock</a>
     <a data-nav="review" onclick="go('review')">Review</a>
     <a data-page-node-id="JqS6Mj1oHDRgeHa8pJFQqp" data-nav="pricing" onclick="go('pricing')"><!--pnid:vtHI7giczKOECmNNWwWtJF-->Pricing</a>
@@ -978,7 +979,7 @@ const I18N = {
   "sec-path":{"en":"Your learning path","zh":"你的学习路径"},
   "sec-path-sub":{"en":"Each lesson = Scenario dialogue → Vocabulary → Quiz → Speaking → Certificate. Progress saves automatically.","zh":"每课 = 情景对话 → 生词 → 测验 → 口语 → 结课。进度自动保存。"},
   "sec-price":{"en":"Simple pricing","zh":"简单透明的价格"},
-  "sec-price-sub":{"en":"One-time payment. No subscription, no automatic renewal.","zh":"一次性付款，非订阅、不自动续费。"}
+  "sec-price-sub":{"en":"Annual access. No automatic renewal — renew manually each year.","zh":"按年访问，不自动续费——每年手动续费。"}
 };
 
 /* ================= 状态 ================= */
@@ -994,6 +995,7 @@ const CONFIG = {
   /* 2026-11-26：生产 webhook 与真实支付授权已验证通过，付款入口开放。
      付费内容的可见性始终由后端 entitlements 决定，与此开关无关。 */
   PAYMENTS_ENABLED: true,
+  PRO_PAYMENT_LINK: "https://pancake.waffo.ai/store/hanziface-w5tzycv1/product/PROD_046acx8T9WzmuUv9ldsZwt?type=onetime&currency=USD", /* Waffo $99 Pro 支付链接（生产环境，年付 · pro）*/
   /* 价格本地化：本站产品以 USD 计价，
      故主价保留美元（与真实扣款一致），下方显示"约合本币"参考行，绝不暗示按本币扣款。
      汇率为近似参考值（非实时），更新处仅此一处。*/
@@ -1114,7 +1116,10 @@ const AUTH = {
     if(!u || !u.id){ this.signOut(); this.checking=false; return; }
     this.user = u;
     const rows = await this.api("/rest/v1/entitlements?select=plan,paid_at&user_id=eq."+encodeURIComponent(u.id));
-    this.entitled = !!(rows && rows[0] && rows[0].plan==="premium" && rows[0].paid_at);
+    const ent = rows && rows[0];
+    const active = !!ent && !!ent.paid_at && (!ent.expires_at || new Date(ent.expires_at) > new Date());
+    this.plan = active ? ent.plan : "free";
+    this.entitled = active && (ent.plan==="premium" || ent.plan==="pro");
     if(this.entitled) await this.loadContent();
     this.checking=false;
     if(fromHash) toast(lang==="zh"?"登录成功 ✓":"Signed in ✓");
@@ -1370,9 +1375,9 @@ function renderPricing(){
       <button class="btn btn-ghost" onclick="go('courses')">Start free</button>
     </div>
     <div class="plan hot">
-      <h3>Premium</h3><div class="price">$39<small style="font-size:14px;color:#6b7280"> once</small></div>
+      <h3>Premium</h3><div class="price">$39<small style="font-size:14px;color:#6b7280"> / year</small></div>
       ${localPriceLine(39)}
-      <p style="font-size:12px;color:#9ca3af">One-time payment · no subscription · no auto-renewal</p>
+      <p style="font-size:12px;color:#9ca3af">Annual access · no auto-renewal · renew manually</p>
       <ul>
         <li>Everything in Free</li>
         <li>All 51 scenario dialogues (L1–L9) unlocked</li>
@@ -1381,12 +1386,24 @@ function renderPricing(){
         <li>AI speaking coach + tone scoring</li>
         <li>Graded readers: 31 HSK 1–6 stories with audio</li>
         <li>Chinese Skills Lab: tones, radicals, stroke order & pinyin</li>
-        <li>Export tools: vocabulary CSV, copy text & PDF</li>
-        <li>Weekly new Culture-IP lessons</li>
+        <li>Export tools: per-story CSV, copy text & PDF</li>
         <li>HSK 1–6 mock exams & reports</li>
         <li>Digital certificates of completion</li>
       </ul>
       <button class="btn btn-red" onclick="checkout()">Go Premium</button>
+    </div>
+    <div class="plan">
+      <div style="display:inline-block;background:#7b4ea0;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:6px">MOST COMPLETE</div>
+      <h3>Pro</h3><div class="price">$99<small style="font-size:14px;color:#6b7280"> / year</small></div>
+      ${localPriceLine(99)}
+      <p style="font-size:12px;color:#9ca3af">Annual access · everything in Premium, plus</p>
+      <ul>
+        <li>Everything in Premium</li>
+        <li><b>Culture IP Reading Lab</b> — Ne Zha &amp; C-drama deep reads</li>
+        <li><b>Unlimited downloads</b> — full PDF packs, Anki word banks, reader collections</li>
+        <li>Priority support (48h)</li>
+      </ul>
+      <button class="btn btn-red" onclick="checkoutPro()">${CONFIG.PRO_PAYMENT_LINK ? "Go Pro" : "Coming soon"}</button>
     </div>
     <div class="plan">
       <h3>Schools</h3><div class="price" style="font-size:22px">Custom</div>
@@ -1717,6 +1734,14 @@ function checkout(){
   if(!AUTH.isLoggedIn()){ openLogin("Premium"); return; }
   if(CONFIG.PAYMENT_LINK){ window.location.href = CONFIG.PAYMENT_LINK; return; }
   toast(lang==="zh"?"支付链接未配置":"Payment link not configured");
+}
+function checkoutPro(){
+  if(!CONFIG.PRO_PAYMENT_LINK){
+    toast(lang==="zh"?"Pro 收款通道开通中，敬请期待":"Pro checkout is coming soon — stay tuned");
+    return;
+  }
+  if(!AUTH.isLoggedIn()){ openLogin("Pro"); return; }
+  window.location.href = CONFIG.PRO_PAYMENT_LINK;
 }
 function toggleLang(){
   lang = lang==="en" ? "zh" : "en";

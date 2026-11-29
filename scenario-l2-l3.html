@@ -300,8 +300,9 @@ if(COURSES.length) render();
     if(!session){ showLogin(); return; }
     user=await api("/auth/v1/user");
     if(!user){ try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
-    const ent=await api("/rest/v1/entitlements?select=plan,paid_at&user_id=eq."+encodeURIComponent(user.id));
-    const entitled=!!(ent&&ent[0]&&ent[0].plan==="premium"&&ent[0].paid_at);
+    const ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
+    const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
+    const entitled=!!(active&&(ent[0].plan==="premium"||ent[0].plan==="pro"));
     if(!entitled){ showLogin(); return; }
     const rows=await api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
     if(!rows||!rows[0]||!rows[0].data){ showLogin(); return; }
