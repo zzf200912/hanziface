@@ -248,6 +248,8 @@ if(COURSES.length) render();
 (function(){
   const URL="https://deyxyydabqtnjhggpwmt.supabase.co", KEY="sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d", SK="mh_auth_session", CONTENT_KEY="scenario-l4-l6";
   const headers=function(tok){return {"apikey":KEY,"Authorization":"Bearer "+(tok||(session&&session.access_token)||KEY)}};
+  function jwtUid(){ try{ var t=session&&session.access_token; if(!t) return null; var p=t.split(".")[1]; if(!p) return null; var j=JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g,"+").replace(/_/g,"/"))))); return j.sub||null; }catch(e){ return null; } }
+
   let session=null, user=null;
   function restore(){ try{ const r=localStorage.getItem(SK); if(r) session=JSON.parse(r); }catch(e){} }
   function save(){ try{ localStorage.setItem(SK, JSON.stringify(session)); }catch(e){} }
@@ -294,13 +296,15 @@ if(COURSES.length) render();
   async function init(){
     restore(); const fromHash=parseHash();
     if(!session){ gateWhy("Not signed in on this browser."); showLogin(); return; }
-    user=await api("/auth/v1/user");
-    if(!user){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
-    const ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
+    const uid=jwtUid();
+    if(!uid){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
+    const entP=api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(uid));
+    const rowsP=api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
+    const [ent,rows]=await Promise.all([entP,rowsP]);
+    if(ent===null){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
     const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
     const entitled=!!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"));
     if(!entitled){ gateWhy("Account: "+((ent&&ent[0]&&ent[0].plan)||"not found")+". This page needs Premium or Pro."); showLogin(); return; }
-    const rows=await api("/rest/v1/premium_content?select=key,kind,data&key=eq."+CONTENT_KEY);
     if(!rows||!rows[0]||!rows[0].data){ gateWhy("Paid content could not be read."); showLogin(); return; }
     ROLES=rows[0].data.roles||{}; COURSES=rows[0].data.courses||[];
     if(fromHash){ const g=document.getElementById("gate"); if(g){ g.remove(); document.body.style.overflow=""; } render(); }
