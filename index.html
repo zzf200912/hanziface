@@ -254,9 +254,11 @@
         refresh_token:p.get("refresh_token")||"",
         expires_in:+(p.get("expires_in")||3600)
       }));
-      localStorage.setItem("mh_login_return","index.html");
+      var rq=new URLSearchParams(location.search).get("return");
+      localStorage.setItem("mh_login_return",rq||localStorage.getItem("mh_login_return")||"index.html");
     }catch(e){}
-    location.replace("/member");
+    var rq2=new URLSearchParams(location.search).get("return");
+    location.replace(rq2?("/member?return="+encodeURIComponent(rq2)):"/member");
     return;
   }
 })();

@@ -154,7 +154,7 @@ footer a{color:#e8c96b;text-decoration:none}
     try{localStorage.setItem("mh_login_email",v);}catch(e){}
     try{
       try{localStorage.setItem("mh_login_return",location.pathname+location.search);}catch(e){}
-      const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:headers(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+'/member.html'})});
+      const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:headers(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+'/member?return='+encodeURIComponent(location.pathname+location.search)})});
       let msg; if(r.ok) msg="Sign-in link sent. Check your inbox ✓";
       else { let j={}; try{ j=await r.json(); }catch(e){};
         msg = j.error_code==="over_email_send_rate_limit" ? "Too many requests. Try again in a few minutes." : "Could not send the link. Please try again."; }
@@ -378,6 +378,14 @@ footer a{color:#e8c96b;text-decoration:none}
     });
   }
   init();
+  window.addEventListener("storage",function(e){
+    if(!document.getElementById("gate")) return;
+    if(e.key===SK && e.newValue){ try{ session=JSON.parse(e.newValue); init(); }catch(err){} }
+  });
+  window.addEventListener("focus",function(){
+    if(!document.getElementById("gate")) return;
+    if(!session){ restore(); if(session) init(); }
+  });
 })();
 </script>
 </body>
