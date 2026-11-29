@@ -200,7 +200,7 @@ main{padding:26px 0 80px}
     var v=(document.getElementById("loginEmail").value||"").trim();
     var msg=document.getElementById("loginMsg");
     if(!/^\S+@\S+\.\S+$/.test(v)){msg.className="msg err-txt";msg.textContent="Please enter a valid email address";return;}
-    try{localStorage.setItem("mh_login_email",v);}catch(e){}
+    try{localStorage.setItem("mh_login_email",v);if(!localStorage.getItem(RET))localStorage.setItem(RET,"index.html");}catch(e){}
     try{
       var r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+"/member.html"})});
       if(r.ok){msg.className="msg ok-txt";msg.textContent="✓ Sign-in link sent. Open it on this browser to finish signing in.";}
@@ -233,8 +233,7 @@ main{padding:26px 0 80px}
       plan==="pro"?"You have full Pro access — all Premium content plus the 4 Pro-only labs.":
       plan==="premium"?"You have Premium access. Upgrade to Pro for the Culture IP, News, Poetry and Idiom labs.":"You are on the free plan. Sign in with a purchased email to unlock paid lessons.";
     showSignedIn();
-    var ret=null;try{ret=localStorage.getItem(RET);}catch(e){}
-    if(just&&ret){document.getElementById("backbar").classList.add("on");}
+    document.getElementById("backbar").classList.add("on");
     renderProgress();
   }
   init();
