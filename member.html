@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>My Learning · HanziFace Member Center</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--red:#c0392b;--gold:#d4a017;--ink:#1f2937;--muted:#6b7280;--line:#e7e2d8;--bg:#faf7f0;--card:#fff;--green:#2e7d32;--blue:#185fa5;--purple:#7b4ea0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:3px solid var(--gold);padding:14px 0}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:800;color:var(--red)}
+.hd .sp{flex:1}
+.hd a{font-size:13px;color:var(--blue);text-decoration:none}
+main{padding:26px 0 80px}
+.hero{background:linear-gradient(135deg,#4a2c6d,#7b4ea0);color:#fff;border-radius:18px;padding:28px 30px;margin-bottom:22px}
+.hero .kicker{font-size:11px;letter-spacing:2px;opacity:.85;text-transform:uppercase}
+.hero h1{font-size:28px;margin:6px 0 8px}
+.hero p{font-size:14px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.card h2{font-size:16px;margin-bottom:14px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.signedin{background:#e8f6ea;border:1px solid #a8d5ad;border-radius:12px;padding:16px 18px;margin-bottom:18px;display:none}
+.signedin.on{display:block}
+.signedin .big{font-size:17px;font-weight:800;color:var(--green)}
+.signedin .sub{font-size:13px;color:#3d6b41;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kv{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kv .k{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.kv .v{font-size:15px;font-weight:700;margin-top:3px;word-break:break-all}
+.plan-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px}
+.plan-pro{background:#4a2c6d;color:#f5d76e}
+.plan-premium{background:#1f2937;color:#f5d76e}
+.plan-free{background:#e5e7eb;color:#6b7280}
+.email-in{width:100%;max-width:420px;padding:11px 13px;border:2px solid var(--line);border-radius:9px;font-size:15px}
+.btn{border:0;border-radius:9px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-red{background:var(--red);color:#fff}
+.btn-gold{background:linear-gradient(135deg,#d4af37,#e8c96b);color:#1f2937}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.msg{font-size:13px;margin-top:10px;min-height:18px}
+.ok-txt{color:var(--green);font-weight:700}
+.err-txt{color:var(--red)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.links a{display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink);transition:transform .12s}
+.links a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.links a .t{font-weight:800;font-size:14px}
+.links a .d{font-size:12px;color:var(--muted);margin-top:3px}
+.links a.prem{border-left-color:var(--gold)}
+.links a.pro{border-left-color:var(--red)}
+.progress-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.progress-row:last-child{border-bottom:0}
+.progress-row .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.done{background:var(--green)}
+.dot.todo{background:#d1d5db}
+.progress-row .nm{flex:1}
+.progress-row .st{font-size:12px;color:var(--muted)}
+.backbar{display:none;background:#fff8e6;border:1px solid #f0d998;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.backbar.on{display:block}
+.backbar button{margin-left:12px}
+.signout{font-size:12px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;margin-left:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<header><div class="wrap hd"><span class="logo">HanziFace</span><span class="badge" style="background:#1f2937;color:#f5d76e;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px">MEMBER</span><span class="sp"></span><a href="index.html">← Home</a></div></header>
+<main class="wrap">
+
+<div class="hero">
+  <div class="kicker">Your learning dashboard</div>
+  <h1>My Learning Center</h1>
+  <p>See your account, plan and progress — and jump right back into your lessons.</p>
+</div>
+
+<div class="backbar" id="backbar">
+  👋 Welcome back. You can <button class="btn btn-gold" onclick="goBack()">Return to where you were →</button>
+</div>
+
+<div class="signedin" id="signedin">
+  <div class="big" id="siBig">✓ Signed in</div>
+  <div class="sub" id="siSub"></div>
+  <button class="signout" onclick="signOut()">Sign out</button>
+</div>
+
+<div class="card" id="loginCard">
+  <h2>🔐 Sign in</h2>
+  <p class="note" style="margin-bottom:12px">Enter the email you used to purchase. We'll send a one-time sign-in link — no password needed.</p>
+  <input class="email-in" id="loginEmail" type="email" placeholder="you@example.com">
+  <div style="margin-top:12px"><button class="btn btn-red" onclick="sendLink()">Send sign-in link →</button></div>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div class="card" id="accountCard" style="display:none">
+  <h2>👤 Your account</h2>
+  <div class="grid">
+    <div class="kv"><div class="k">Email</div><div class="v" id="kvEmail">—</div></div>
+    <div class="kv"><div class="k">Current plan</div><div class="v"><span class="plan-badge plan-free" id="kvPlan">Free</span></div></div>
+    <div class="kv"><div class="k">Access until</div><div class="v" id="kvExpiry">—</div></div>
+    <div class="kv"><div class="k">Status</div><div class="v" id="kvStatus">—</div></div>
+  </div>
+  <p class="note" style="margin-top:14px" id="upgradeNote"></p>
+</div>
+
+<div class="card">
+  <h2>📚 Your learning progress</h2>
+  <div id="progressList"></div>
+  <p class="note" style="margin-top:10px">Progress is saved in this browser. Tap a lesson to continue.</p>
+</div>
+
+<div class="card">
+  <h2>🚀 Explore lessons</h2>
+  <div class="links">
+    <a href="graded-readers.html" class="prem"><div class="t">📖 Graded Readers</div><div class="d">58 leveled stories · HSK 1–6 · Premium</div></a>
+    <a href="chinese-skills.html" class="prem"><div class="t">🔤 Chinese Skills Lab</div><div class="d">Tones, radicals, strokes, pinyin · Premium</div></a>
+    <a href="culture-ip.html" class="pro"><div class="t">🎭 Culture IP Lab</div><div class="d">Ne Zha &amp; C-dramas · Pro</div></a>
+    <a href="news-ip.html" class="pro"><div class="t">📰 China in Focus</div><div class="d">News reading lab · Pro</div></a>
+    <a href="poetry-ip.html" class="pro"><div class="t">🎋 Poetry Lab</div><div class="d">Tang &amp; Song poems · Pro</div></a>
+    <a href="idiom-ip.html" class="pro"><div class="t">🏮 Idiom Lab</div><div class="d">Stories behind the words · Pro</div></a>
+  </div>
+</div>
+
+</main>
+
+<script>
+(function(){
+  var URL="https://deyxyydabqtnjhggpwmt.supabase.co",
+      KEY="sb_publishable_U8_GG2ALj9ACwd-bDNU4iA_rHNwqA6d",
+      SK="mh_auth_session", RET="mh_login_return",
+      PAGES=[
+        {key:"graded-readers",name:"Graded Readers · HSK 1–6",url:"graded-readers.html"},
+        {key:"chinese-skills",name:"Chinese Skills Lab",url:"chinese-skills.html"},
+        {key:"culture-ip",name:"Culture IP Lab",url:"culture-ip.html"},
+        {key:"news-ip",name:"China in Focus · News Lab",url:"news-ip.html"},
+        {key:"poetry-ip",name:"Poetry Lab",url:"poetry-ip.html"},
+        {key:"idiom-ip",name:"Idiom Lab",url:"idiom-ip.html"}
+      ];
+  var session=null,user=null;
+  function hdr(tok){return {"apikey":KEY,"Authorization":"Bearer "+(tok||(session&&session.access_token)||KEY)};}
+  function restore(){try{var r=localStorage.getItem(SK);if(r)session=JSON.parse(r);}catch(e){}}
+  function save(){try{localStorage.setItem(SK,JSON.stringify(session));}catch(e){}}
+  function parseHash(){
+    var h=location.hash||""; if(h.indexOf("access_token=")<0)return false;
+    var p=new URLSearchParams(h.replace(/^#/,"")); var t=p.get("access_token"); if(!t)return false;
+    session={access_token:t,refresh_token:p.get("refresh_token")||"",expires_in:+(p.get("expires_in")||3600)}; save();
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+    return true;
+  }
+  async function refresh(){
+    if(!session||!session.refresh_token)return false;
+    try{var r=await fetch(URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:hdr(),body:JSON.stringify({refresh_token:session.refresh_token})});
+      if(!r.ok)return false;var j=await r.json();session={access_token:j.access_token,refresh_token:j.refresh_token||session.refresh_token,expires_in:j.expires_in||3600};save();return true;
+    }catch(e){return false;}
+  }
+  async function api(path,retry){
+    var r=await fetch(URL+path,{headers:hdr()});
+    if(r.status===401&&!retry){if(await refresh())return api(path,true);}
+    if(!r.ok)return null;return await r.json();
+  }
+  function progressDone(key){
+    try{return !!localStorage.getItem("mh_done_"+key);}catch(e){return false;}
+  }
+  function renderProgress(){
+    var box=document.getElementById("progressList"); box.innerHTML="";
+    PAGES.forEach(function(p){
+      var done=progressDone(p.key);
+      var d=document.createElement("div"); d.className="progress-row";
+      d.innerHTML='<span class="dot '+(done?"done":"todo")+'"></span>'+
+        '<span class="nm"><a href="'+p.url+'" style="color:var(--ink);text-decoration:none">'+p.name+'</a></span>'+
+        '<span class="st">'+(done?"✓ Started":"Not started")+'</span>';
+      box.appendChild(d);
+    });
+  }
+  function showSignedIn(){
+    document.getElementById("signedin").classList.add("on");
+    document.getElementById("loginCard").style.display="none";
+    document.getElementById("accountCard").style.display="";
+    document.getElementById("siSub").textContent=user.email+(user.id?" · ID "+user.id.slice(0,8):"");
+  }
+  function showSignedOut(){
+    document.getElementById("signedin").classList.remove("on");
+    document.getElementById("loginCard").style.display="";
+    document.getElementById("accountCard").style.display="none";
+  }
+  window.sendLink=async function(){
+    var v=(document.getElementById("loginEmail").value||"").trim();
+    var msg=document.getElementById("loginMsg");
+    if(!/^\S+@\S+\.\S+$/.test(v)){msg.className="msg err-txt";msg.textContent="Please enter a valid email address";return;}
+    try{
+      var r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:hdr(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+"/member.html"})});
+      if(r.ok){msg.className="msg ok-txt";msg.textContent="✓ Sign-in link sent. Open it on this browser to finish signing in.";}
+      else{var j={};try{j=await r.json();}catch(e){};msg.className="msg err-txt";
+        msg.textContent=j.error_code==="over_email_send_rate_limit"?"Too many requests. Please try again in about an hour.":"Could not send the link. Please try again.";}
+    }catch(e){msg.className="msg err-txt";msg.textContent="Network error. Please try again.";}
+  };
+  window.goBack=function(){
+    var to="index.html";try{to=localStorage.getItem(RET)||"index.html";}catch(e){}
+    location.href=to;
+  };
+  window.signOut=function(){
+    try{localStorage.removeItem(SK);}catch(e){}
+    session=null;user=null;showSignedOut();location.reload();
+  };
+  async function init(){
+    var just=parseHash(); restore();
+    if(!session){showSignedOut();renderProgress();return;}
+    user=await api("/auth/v1/user");
+    if(!user){try{localStorage.removeItem(SK);}catch(e){};showSignedOut();renderProgress();return;}
+    var ent=await api("/rest/v1/entitlements?select=plan,paid_at,expires_at&user_id=eq."+encodeURIComponent(user.id));
+    var e=ent&&ent[0];
+    var active=!!(e&&e.paid_at&&(!e.expires_at||new Date(e.expires_at)>new Date()));
+    var plan=active?e.plan:"free";
+    document.getElementById("kvEmail").textContent=user.email;
+    var pb=document.getElementById("kvPlan");pb.textContent=plan.toUpperCase();pb.className="plan-badge plan-"+(plan==="pro"?"pro":plan==="premium"?"premium":"free");
+    document.getElementById("kvExpiry").textContent=(e&&e.expires_at)?new Date(e.expires_at).toLocaleDateString():(e&&e.paid_at?"Lifetime access":"—");
+    document.getElementById("kvStatus").textContent=active?"✓ Active":(e&&e.paid_at?"Expired — renew to continue":"Free account");
+    document.getElementById("upgradeNote").textContent=
+      plan==="pro"?"You have full Pro access — all Premium content plus the 4 Pro-only labs.":
+      plan==="premium"?"You have Premium access. Upgrade to Pro for the Culture IP, News, Poetry and Idiom labs.":"You are on the free plan. Sign in with a purchased email to unlock paid lessons.";
+    showSignedIn();
+    var ret=null;try{ret=localStorage.getItem(RET);}catch(e){}
+    if(just&&ret){document.getElementById("backbar").classList.add("on");}
+    renderProgress();
+  }
+  init();
+})();
+</script>
+</body>
+</html>

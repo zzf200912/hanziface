@@ -148,14 +148,15 @@ footer a{color:#e8c96b;text-decoration:none}
     const v=(document.getElementById("grEmail")||{}).value||"";
     if(!/^\S+@\S+\.\S+$/.test(v)){ document.getElementById("grMsg").textContent="Please enter a valid email address"; return; }
     try{
-      const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:headers(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+location.pathname})});
+      try{localStorage.setItem("mh_login_return",location.pathname+location.search);}catch(e){}
+      const r=await fetch(URL+"/auth/v1/otp",{method:"POST",headers:headers(),body:JSON.stringify({email:v,create_user:true,email_redirect_to:location.origin+'/member.html'})});
       let msg; if(r.ok) msg="Sign-in link sent. Check your inbox ✓";
       else { let j={}; try{ j=await r.json(); }catch(e){};
         msg = j.error_code==="over_email_send_rate_limit" ? "Too many requests. Try again in a few minutes." : "Could not send the link. Please try again."; }
       document.getElementById("grMsg").textContent=msg;
     }catch(e){ document.getElementById("grMsg").textContent="Network error. Please try again."; }
   };
-  function unlock(){ const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; renderList(); }
+  function unlock(){ try{localStorage.setItem("mh_done_graded-readers","1");}catch(e){} const g=document.getElementById("gate"); if(g) g.remove(); document.body.style.overflow=""; renderList(); }
   function previewData(){
     return {title:"Graded Readers",levels:[{level:"HSK 1",label:"Beginner (preview)",stories:[{
       id:"r-hsk1-1",title:"我的家",titleEn:"My Family",minutes:1,

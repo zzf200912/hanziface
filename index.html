@@ -225,6 +225,7 @@
     <a data-page-node-id="bMDRC8fu7caZjtZltsrNBD" data-nav="mock" onclick="go('mock')"><!--pnid:2ocPjJ4uBo1k9EDwygJqjy-->HSK Mock</a>
     <a data-nav="review" onclick="go('review')">Review</a>
     <a data-page-node-id="JqS6Mj1oHDRgeHa8pJFQqp" data-nav="pricing" onclick="go('pricing')"><!--pnid:vtHI7giczKOECmNNWwWtJF-->Pricing</a>
+    <a href="member.html" title="Sign in / My learning">My Learning</a>
     <div data-page-node-id="jddZqGaWso2R0tw3uN2BV4" class="spacer"></div>
     <button data-page-node-id="fWClyLqVkLT7o1CvhVwEZq" class="lang-toggle" onclick="toggleLang()"><!--pnid:4J0zd2Ns1FQggNI2fHBflg-->EN / 中文</button>
     <button data-page-node-id="oI8hkefJ1KvBf6BjcKt9Jk" class="btn btn-red" id="cta-start" onclick="go('courses')"><!--pnid:vPqBHwMKq9H8jI1NphK6Dc-->Start free</button>
@@ -1103,7 +1104,7 @@ const AUTH = {
       const r = await fetch(this.url()+"/auth/v1/otp", {
         method:"POST",
         headers:Object.assign(this.headers(), {"Content-Type":"application/json"}),
-        body:JSON.stringify({ email:email, create_user:true, email_redirect_to:location.origin+location.pathname })
+        body:JSON.stringify({ email:email, create_user:true, email_redirect_to:location.origin+'/member.html' })
       });
       if(r.ok) return "ok";
       let j={}; try{ j=await r.json(); }catch(e){}
@@ -1177,6 +1178,7 @@ async function submitLogin(){
   const v=(el||{}).value||"";
   if(!/^\S+@\S+\.\S+$/.test(v)){ toast(lang==="zh"?"请输入有效邮箱":"Please enter a valid email"); return; }
   localStorage.setItem("mh_login_email", v);
+  try{ localStorage.setItem("mh_login_return", "index.html?view="+encodeURIComponent(currentView||"home")); }catch(e){}
   const res=await AUTH.sendLink(v);
   let msg;
   if(res==="ok") msg = lang==="zh"?"登录链接已发到你的邮箱，请点开完成登录 ✓":"Sign-in link sent — check your email ✓";
