@@ -98,6 +98,7 @@ footer a{color:#e8c96b;text-decoration:none}
 .sect{margin-bottom:30px}
 .sect h2{font-size:20px;margin-bottom:4px}
 .sect .sd{font-size:13px;color:var(--muted);margin-bottom:14px}
+.sect .sd-en{font-size:12px;color:#8a94a6;margin-top:4px;font-style:italic}
 .tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .tabbar button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer}
 .tabbar button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
@@ -262,6 +263,18 @@ footer a{color:#e8c96b;text-decoration:none}
     speechSynthesis.speak(u);
   }
   function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function csFallbackCopy(txt,done){ const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");done();}catch(e){} document.body.removeChild(ta); }
+  function sectionText(s){
+    if(!s) return "";
+    let out=(s.name||"")+(s.nameEn?" · "+s.nameEn:"")+"\n"+(s.desc||"")+(s.descEn?"\n"+s.descEn:"")+"\n\n";
+    if(s.type==="tones" && s.items) s.items.forEach(it=>{ out+="Tone "+it.tone+": "+it.char+" ("+it.py+") — "+it.en+(it.note?"\n  "+it.note:"")+"\n"; });
+    else if(s.type==="minimal" && s.items) s.items.forEach(it=>{ out+=it.focus+": "+it.a+" ("+it.aPy+") "+it.aEn+"  vs  "+it.b+" ("+it.bPy+") "+it.bEn+"\n"; });
+    else if(s.type==="radicals" && s.items) s.items.forEach(it=>{ out+=it.radical+" — "+it.name+" ("+it.en+")\n"; (it.examples||[]).forEach(ex=>{ out+="  "+ex.char+" "+ex.py+" — "+ex.en+"\n"; }); });
+    else if(s.type==="strokes" && s.items) s.items.forEach((it,i)=>{ out+=(i+1)+". "+it.rule+" — "+it.ruleEn+"  e.g. "+it.example+"\n"; });
+    else if(s.type==="pinyin" && s.groups) s.groups.forEach(g=>{ out+=g.label+": "+g.items.join(" ")+"\n"; });
+    if(s.notes) out+="\nNotes:\n"+s.notes.map(n=>"• "+n).join("\n");
+    return out.trim();
+  }
   function render(){
     const app=document.getElementById("app");
     if(!DATA||!DATA.sections){ app.innerHTML="<p>Content unavailable.</p>"; return; }
@@ -283,8 +296,18 @@ footer a{color:#e8c96b;text-decoration:none}
     } else if(s.type==="pinyin"){
       body=s.groups.map(g=>'<div class="pgroup"><div class="pl">'+esc(g.label)+'</div><div class="pygrid">'+g.items.map(it=>'<div class="pyitem">'+esc(it)+'</div>').join('')+'</div></div>').join('');
     }
-    app.innerHTML='<div class="tabbar">'+tabs+'</div><div class="sect"><h2>'+esc(s.name)+'</h2><div class="sd">'+esc(s.desc)+'</div>'+body+'</div>';
+    app.innerHTML='<div class="tabbar">'+tabs+'</div><div class="sect"><h2>'+esc(s.name)+'</h2><div class="sd">'+esc(s.desc)+(s.descEn?'<div class="sd-en">'+esc(s.descEn)+'</div>':'')+'</div>'+
+      '<div class="ctrl" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button id="csCopy" style="border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--ink)">⧉ Copy text</button><button id="csPrint" style="border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--ink)">🖨 Print / PDF</button></div>'+body+'</div>';
     app.querySelectorAll(".tabbar button").forEach(b=>{ b.onclick=function(){ stopPlay(); curSec=+b.dataset.i; render(); }; });
+    const csCopy=document.getElementById("csCopy");
+    if(csCopy) csCopy.onclick=function(){
+      const txt=sectionText(s); const btn=this;
+      const done=function(){ btn.textContent="✓ Copied"; setTimeout(function(){ btn.textContent="⧉ Copy text"; },1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){ csFallbackCopy(txt,done); }); }
+      else csFallbackCopy(txt,done);
+    };
+    const csPrint=document.getElementById("csPrint");
+    if(csPrint) csPrint.onclick=function(){ window.print(); };
     app.querySelectorAll(".tone-card").forEach(el=>{ el.onclick=function(){ const it=s.items[+el.dataset.i]; say(el,it.char); }; });
     app.querySelectorAll(".mp .side").forEach(el=>{ el.onclick=function(){ const it=s.items[+el.dataset.i], side=el.dataset.side; say(el, side==="a"?it.a:it.b); }; });
     app.querySelectorAll(".exi").forEach(el=>{ el.onclick=function(){ const it=s.items[+el.dataset.r], ex=it.examples[+el.dataset.e]; say(el,ex.char); }; });

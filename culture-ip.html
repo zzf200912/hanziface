@@ -296,7 +296,7 @@ footer a{color:#e8c96b;text-decoration:none}
       });
     });
     if(!shown) cards='<div style="padding:30px;text-align:center;color:var(--muted);font-size:14px">No stories in this topic yet — more coming soon.</div>';
-    app.innerHTML='<div class="levelbar"><button data-lv="all" class="'+(curLevel===null?"on":"")+'">All IPs</button>'+tabs+'</div><div class="grid">'+cards+'</div>';
+    app.innerHTML='<div class="levelbar"><button data-lv="all" class="'+(curLevel===null?"on":"")+'">All IPs</button>'+tabs+'</div><div class="themeline"><span class="lbl">TOPIC</span>'+themeBtns+'</div><div class="grid">'+cards+'</div>';
     app.querySelectorAll(".levelbar button").forEach(function(b){
       b.onclick=function(){ curLevel=b.dataset.lv==="all"?null:+b.dataset.lv; renderList(); };
     });
@@ -328,7 +328,7 @@ footer a{color:#e8c96b;text-decoration:none}
     document.getElementById("app").innerHTML=
       '<div class="reader"><div class="top"><button class="back" id="backBtn">← All stories</button></div><h2>'+s.title+'</h2><div class="sub">'+s.titleEn+' · '+l.level+' · '+s.minutes+' min</div>'+
       '<div class="ctrl"><button class="play" id="playAll">▶ Listen to full story</button><button id="tPy" class="'+(showPy?"on":"")+'">拼音 Pinyin</button><button id="tEn" class="'+(showEn?"on":"")+'">English</button><button id="copyBtn">⧉ Copy text</button><button id="csvBtn">↓ Vocabulary CSV</button><button id="printBtn">🖨 Print / PDF</button><button id="packBtn">⬇ Download full pack</button></div>'+
-      paras+(s.cultureNote?'<div class="tip" style="margin-top:14px">📌 '+s.cultureNote+'</div>':'')+
+      paras+(s.cultureNote?'<div class="tip" style="margin-top:14px">📌 '+s.cultureNote+'</div>':'')+((DATA&&DATA.sourceNote)?'<div class="tip" style="margin-top:10px;background:#f3f0fa;border-color:#d8cfe9;color:#5b3a7a">⚖️ '+DATA.sourceNote+'</div>':'')+
       '<div class="vocab"><h3>Key words · 生词</h3>'+vocab+'</div>'+
       '<div class="quiz"><h3>Comprehension · 阅读理解</h3>'+quiz+'<div id="quizDone"></div></div></div>';
     document.getElementById("backBtn").onclick=function(){ if(playing) stopPlay(); renderList(); };

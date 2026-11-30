@@ -185,6 +185,7 @@
   .plan li{padding:6px 0;border-bottom:1px dashed var(--line)}
   .plan li::before{content:"✓ ";color:var(--green);font-weight:700}
   .plan li.n::before{content:"– ";color:#bbb}
+  .plan li.n{color:#9ca3af;text-decoration:line-through}
   .plan li.incl-hi{background:#f5effb;border:1px solid #e2d3f0;border-radius:8px;padding:9px 10px;margin-bottom:6px;color:#5b2c88}
   .plan li.incl-hi::before{content:"★ ";color:#7b4ea0}
   .plan .local-price{font-size:13px;color:#0f766e;font-weight:700;margin:2px 0 0}
@@ -1514,7 +1515,7 @@ function renderPricing(){
         <li>Teacher materials & PDFs</li>
         <li>Bulk seats & invoicing</li>
       </ul>
-      <button class="btn btn-gold" onclick="toast('Demo: contact form goes here')">Contact us</button>
+      <button class="btn btn-gold" onclick="location.href='mailto:support@hanziface.com?subject=HanziFace%20support'">Contact us</button>
     </div>
   </div>
   ${payMethodsLine()}`;
