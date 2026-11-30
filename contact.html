@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Us · Tell Us What You Need | HanziFace</title>
+<meta name="description" content="Tell HanziFace what content or features you need. Have a question about Premium or Pro? Send us a message and we'll get back to you.">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://hanziface.com/contact">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HanziFace">
+<meta property="og:title" content="Contact Us · Tell Us What You Need | HanziFace">
+<meta property="og:description" content="Request a topic, suggest a feature, or ask about Premium / Pro. We read every message.">
+<meta property="og:url" content="https://hanziface.com/contact">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--red:#c0392b;--gold:#d4a017;--ink:#1f2937;--muted:#6b7280;--line:#e7e2d8;--bg:#faf7f0;--card:#fff;--green:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:20px;color:var(--red);text-decoration:none}
+.brand span{color:var(--gold)}
+.back{font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--red)}
+main{padding:36px 0 48px}
+h1{font-size:30px;margin:0 0 10px;color:var(--ink);line-height:1.25}
+.lede{color:var(--muted);font-size:15px;margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+label:first-child{margin-top:0}
+.hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+input[type=text],input[type=email],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.btn{display:inline-block;background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:#a93226}
+.btn-row{margin-top:24px}
+.note{background:#fff8e8;border:1px solid #f0dfae;border-radius:10px;padding:12px 15px;font-size:13px;color:#7a5b12;margin-top:18px}
+.direct{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.direct a{color:var(--red);font-weight:600}
+.ok{display:none;background:#eaf5ec;border:1px solid #b7dcc0;border-radius:10px;padding:14px 16px;font-size:14px;color:var(--green);margin-top:18px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:26px 20px;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+@media(max-width:600px){h1{font-size:24px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="index.html">Hanzi<span>Face</span></a>
+<a class="back" href="index.html">← Back to home</a>
+</div></header>
+
+<main><div class="wrap">
+<h1>Contact us · Tell us what you need</h1>
+<p class="lede">想学什么内容、缺哪个功能、遇到什么问题，都可以告诉我们。每一封都会读。<br>Request a topic, suggest a feature, or ask a question — we read every message.</p>
+
+<div class="card">
+<form id="f" onsubmit="return send(event)">
+<label>1. 你是谁？ <span class="hint">Which best describes you?</span></label>
+<div class="chips" id="who">
+<div class="chip on" data-v="Premium / Pro member">已付费会员 · Paid member</div>
+<div class="chip" data-v="Free user">免费用户 · Free user</div>
+<div class="chip" data-v="Just browsing">只是来看看 · Just browsing</div>
+</div>
+
+<label>2. 你想说什么？ <span class="hint">What is this about?</span></label>
+<div class="chips" id="kind">
+<div class="chip on" data-v="Content request">想加内容 · Content request</div>
+<div class="chip" data-v="Feature suggestion">功能建议 · Feature</div>
+<div class="chip" data-v="Question about my plan">付费/账户问题 · My plan</div>
+<div class="chip" data-v="Bug report">报错 · Bug</div>
+<div class="chip" data-v="Other">其他 · Other</div>
+</div>
+
+<label for="topic">主题 <span class="hint">Short subject</span></label>
+<input type="text" id="topic" maxlength="80" placeholder="例如：想学京剧 / e.g. more idioms about ..." required>
+
+<label for="msg">详细需求 <span class="hint">Tell us more</span></label>
+<textarea id="msg" maxlength="2000" placeholder="越具体越好：想学哪个主题、哪个级别、希望什么形式…&#10;The more specific, the better — topic, HSK level, format…" required></textarea>
+
+<label for="email">你的邮箱（选填） <span class="hint">Optional, so we can reply</span></label>
+<input type="email" id="email" placeholder="you@example.com">
+
+<div class="btn-row"><button class="btn" type="submit">Send message · 发送</button></div>
+</form>
+
+<div class="ok" id="ok">已打开你的邮件应用，请点发送即可。如果没反应，请直接发到 <b>support@hanziface.com</b>。<br>Your mail app should be open — press send. If nothing happened, email us directly.</div>
+
+<div class="note">提交后会打开你的邮件应用，内容已自动填好，点发送即可。我们不用第三方收集你的信息。<br>Submitting opens your mail app with the message pre-filled. No third-party form storage.</div>
+
+<div class="direct">也可以直接写信：<a href="mailto:support@hanziface.com">support@hanziface.com</a></div>
+</div>
+</div></main>
+
+<footer>© 2026 HanziFace · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:support@hanziface.com">Support</a></footer>
+
+<script>
+function pick(id){
+  var box=document.getElementById(id);
+  box.querySelectorAll('.chip').forEach(function(c){
+    c.onclick=function(){
+      box.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});
+      c.classList.add('on');
+    };
+  });
+}
+function val(id){return document.querySelector('#'+id+' .chip.on').dataset.v;}
+function send(e){
+  e.preventDefault();
+  var who=val('who'), kind=val('kind');
+  var topic=document.getElementById('topic').value.trim();
+  var msg=document.getElementById('msg').value.trim();
+  var email=document.getElementById('email').value.trim();
+  if(!topic||!msg) return false;
+  var subject='[HanziFace feedback] '+kind+' — '+topic;
+  var body='Hi HanziFace,\n\n'
+    +'I am: '+who+'\n'
+    +'This is about: '+kind+'\n'
+    +'Subject: '+topic+'\n\n'
+    +msg+'\n\n'
+    +(email?'\nMy email: '+email+'\n':'')
+    +'---\nSent from hanziface.com/contact';
+  var url='mailto:support@hanziface.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  document.getElementById('ok').style.display='block';
+  window.location.href=url;
+  return false;
+}
+pick('who');pick('kind');
+</script>
+</body>
+</html>
