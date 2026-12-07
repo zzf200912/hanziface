@@ -1095,6 +1095,7 @@ const CONFIG = {
      付费内容的可见性始终由后端 entitlements 决定，与此开关无关。 */
   PAYMENTS_ENABLED: true,
   PRO_PAYMENT_LINK: "https://pancake.waffo.ai/store/hanziface-w5tzycv1/product/PROD_046acx8T9WzmuUv9ldsZwt?type=onetime&currency=USD", /* Waffo $99 Pro 支付链接（生产环境，年付 · pro）*/
+  AI_SCORE_URL: "https://hanziface-ai-score.zzf200912.workers.dev", /* 真 AI 发音评分 Worker（Workers AI，免密钥）*/
   /* 价格本地化：本站产品以 USD 计价，
      故主价保留美元（与真实扣款一致），下方显示"约合本币"参考行，绝不暗示按本币扣款。
      汇率为近似参考值（非实时），更新处仅此一处。*/
@@ -1220,6 +1221,7 @@ const AUTH = {
     this.plan = active ? ent.plan : "free";
     this.entitled = active && (ent.plan==="premium" || ent.plan==="pro");
     if(this.entitled) await this.loadContent();
+    try{ if(typeof PROGRESS_SYNC!=="undefined") await PROGRESS_SYNC.pull(); }catch(e){}
     this.checking=false;
     if(fromHash) toast(lang==="zh"?"登录成功 ✓":"Signed in ✓");
   },
@@ -1286,7 +1288,53 @@ async function submitLogin(){
 function doSignOut(){ AUTH.signOut(); toast(lang==="zh"?"已退出":"Signed out"); go(currentView, cur?cur.id:undefined); }
 
 function progress(){ try{return JSON.parse(localStorage.getItem("mh_progress")||"{}")}catch(e){return {}} }
-function saveProgress(p){ localStorage.setItem("mh_progress", JSON.stringify(p)); }
+
+/* ===== 学习进度多设备同步（Supabase user_progress）=====
+   - 未登录：纯本地 localStorage，行为与以前完全一致
+   - 已登录：本地写后防抖 upsert 到云端；登录时拉取云端与本地做并集合并
+   - 任何失败静默降级，绝不阻塞学习；合并取"较新的时间戳"避免重复计数 */
+const PROGRESS_SYNC = {
+  timer: null,
+  flush: async function(){
+    if(!AUTH.isLoggedIn()) return;
+    const p = progress();
+    try{
+      await fetch(CONFIG.SUPABASE_URL+"/rest/v1/user_progress", {
+        method:"POST",
+        headers:Object.assign(AUTH.headers(), {"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}),
+        body:JSON.stringify({ user_id:AUTH.user.id, data:p, updated_at:new Date().toISOString() })
+      });
+    }catch(e){ /* 离线/失败：本地已存，忽略 */ }
+  },
+  pull: async function(){
+    if(!AUTH.isLoggedIn()) return;
+    let rows;
+    try{
+      const r = await fetch(CONFIG.SUPABASE_URL+"/rest/v1/user_progress?select=data&user_id=eq."+encodeURIComponent(AUTH.user.id), { headers:AUTH.headers() });
+      if(!r.ok) return;
+      rows = await r.json();
+    }catch(e){ return; }
+    if(!rows || !rows.length) { this.flush(); return; }
+    const cloud = rows[0].data || {};
+    const local = progress();
+    const merged = Object.assign({}, cloud);
+    let changed = false;
+    for(const k in local){
+      if(!(k in merged) || (local[k]||0) > (merged[k]||0)){ merged[k]=local[k]; changed=true; }
+    }
+    // 本地缺少云端已完成项时也要落到本地，保证多设备一致
+    for(const k in cloud){ if(!(k in local)) changed=true; }
+    localStorage.setItem("mh_progress", JSON.stringify(merged));
+    if(changed) this.flush();
+  }
+};
+function saveProgress(p){
+  localStorage.setItem("mh_progress", JSON.stringify(p));
+  if(AUTH.isLoggedIn()){
+    clearTimeout(PROGRESS_SYNC.timer);
+    PROGRESS_SYNC.timer = setTimeout(function(){ PROGRESS_SYNC.flush(); }, 900);
+  }
+}
 function isDone(id){ return !!progress()[id]; }
 function doneCount(){ return Object.keys(progress()).length; }
 /* ===== Digital certificate (commemorative, linear-course line) ===== */
@@ -1619,9 +1667,73 @@ function speakGrade(score){
   return {label:lang==="zh"?"再练练":"Keep going",color:"#c0392b"};
 }
 function barColor(v){ return v>=80?"#2e7d32":v>=60?"#d4a017":"#c0392b"; }
+
+/* 渲染发音评分卡（本地算法与 AI 结果共用同一套 UI） */
+function renderSpeakingScore(res, target, sc, marked, best, source){
+  const score = sc.overall;
+  const g = speakGrade(score);
+  const toneRow = (sc.tones!=null)
+    ? '<div class="score-row"><span class="lb">'+(lang==="zh"?"声调":"Tones")+'</span><span class="score-bar"><i style="width:'+sc.tones+'%;background:'+barColor(sc.tones)+'"></i></span><span class="vl">'+sc.tones+'</span></div>'
+    : '';
+  const badge = source==="ai"
+    ? '<span style="font-size:10px;background:#7b4ea0;color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px">AI</span>'
+    : '<span style="font-size:10px;background:#9ca3af;color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px">'+(lang==="zh"?"本地":"Local")+'</span>';
+  const advice = sc.feedback
+    ? sc.feedback
+    : (score>=75?(lang==="zh"?"说得不错，保持！":"Nicely done, keep it up!"):(lang==="zh"?"红色字没读到，再听示范练一次。":"Red characters were missed — listen & try again."));
+  res.innerHTML =
+    '<div class="score-card">'+
+      '<div class="score-top"><div class="score-ring" style="background:'+g.color+'"><b>'+score+'</b><small>/ 100</small></div>'+
+      '<div class="score-summary"><b style="color:'+g.color+'">'+(lang==="zh"?"发音评分：":"Pronunciation: ")+g.label+badge+'</b>'+
+      '<p>'+advice+'</p></div></div>'+
+      '<div class="score-row"><span class="lb">'+(lang==="zh"?"准确度":"Accuracy")+'</span><span class="score-bar"><i style="width:'+sc.accuracy+'%;background:'+barColor(sc.accuracy)+'"></i></span><span class="vl">'+sc.accuracy+'</span></div>'+
+      '<div class="score-row"><span class="lb">'+(lang==="zh"?"完整度":"Complete")+'</span><span class="score-bar"><i style="width:'+sc.completeness+'%;background:'+barColor(sc.completeness)+'"></i></span><span class="vl">'+sc.completeness+'</span></div>'+
+      '<div class="score-row"><span class="lb">'+(lang==="zh"?"流利度":"Fluency")+'</span><span class="score-bar"><i style="width:'+sc.fluency+'%;background:'+barColor(sc.fluency)+'"></i></span><span class="vl">'+sc.fluency+'</span></div>'+
+      toneRow+
+      '<div class="score-said">'+(lang==="zh"?"你读到：":"You read: ")+marked+'</div>'+
+      '<div class="score-best">🏆 '+(lang==="zh"?"本课最佳：":"Personal best: ")+best+' / 100</div>'+
+    '</div>';
+}
+
+/* 逐字高亮：命中目标字符标绿，未命中标红 */
+function markSaid(target, said){
+  const saidSet = {}; for(const ch of said) saidSet[ch]=(saidSet[ch]||0)+1;
+  return Array.from(target).map(ch=>{
+    if(saidSet[ch]>0){ saidSet[ch]--; return '<span class="ok">'+ch+'</span>'; }
+    return '<span class="bad">'+ch+'</span>';
+  }).join("");
+}
+
+/* 真 AI 评分：已登录用户把识别结果交给 Worker 精评，覆盖本地分 */
+async function refineWithAI(res, target, said, conf, marked){
+  if(!AUTH.isLoggedIn() || !CONFIG.AI_SCORE_URL) return;
+  const token = AUTH.session && AUTH.session.access_token;
+  if(!token) return;
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(()=>ctrl.abort(), 12000);
+    const r = await fetch(CONFIG.AI_SCORE_URL+"/score", {
+      method:"POST", signal:ctrl.signal,
+      headers:{ "Content-Type":"application/json", Authorization:"Bearer "+token },
+      body:JSON.stringify({ target:target, said:said, confidence:conf })
+    });
+    clearTimeout(t);
+    if(!r.ok) return;
+    const ai = await r.json();
+    if(!ai || !ai.ai || typeof ai.overall!=="number") return;  // 未启用 AI 或本地兜底：保留本地分
+    const key = speakBestKey(cur.id);
+    const best = Math.max(ai.overall, +(localStorage.getItem(key)||0));
+    if(ai.overall>0) localStorage.setItem(key,String(best));
+    const g = speakGrade(ai.overall);
+    renderSpeakingScore(res, target, {
+      accuracy:ai.accuracy, completeness:ai.completeness, fluency:ai.fluency,
+      tones:ai.tones, overall:ai.overall, feedback:ai.feedback
+    }, marked, best, "ai");
+  }catch(e){ /* 网络失败：保留本地分，不打扰用户 */ }
+}
+
 function startRec(){
-  /* AI 发音评分为 Premium 功能：未开通时给升级提示，跟读与完成课程不受影响 */
-  if(!ACCESS.PAYMENTS_LIVE){ paywall(lang==="zh"?"AI 口语评分":"AI speaking score"); return; }
+  /* 跟读与完成课程对所有用户开放；真 AI 精评仅登录用户可用（未登录用本地算法） */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = document.getElementById("mic"), res = document.getElementById("sr-result");
   if(!SR){ res.innerHTML = "⚠️ " + (lang==="zh"?"此浏览器不支持语音识别，请听示范跟读后点完成":"Speech recognition unsupported — listen & repeat, then press finish"); return; }
@@ -1635,7 +1747,7 @@ function startRec(){
       const said = transcript.replace(/[，。！？,.!?、《》\s]/g,"");
       const target = cur.speak.zh.replace(/[，。！？,.!?、《》\s]/g,"");
       const lcs = lcsLen(said,target);
-      // 准确度：识别文本与目标的字符重合度；完整度：目标字被覆盖比例；流利度：识别置信度或速度近似
+      // 本地算法：立即出分，保证零延迟与离线可用
       const accuracy = target.length ? Math.min(100, Math.round(lcs/Math.max(said.length,1)*100)) : 0;
       const completeness = target.length ? Math.min(100, Math.round(lcs/target.length*100)) : 0;
       const secs = Math.max(0.5,(Date.now()-started)/1000);
@@ -1645,25 +1757,11 @@ function startRec(){
       const key = speakBestKey(cur.id);
       const best = Math.max(score, +(localStorage.getItem(key)||0));
       if(score>0) localStorage.setItem(key,String(best));
-      const g = speakGrade(score);
-      // 逐字高亮：命中目标字符标绿，未命中标红
-      const saidSet = {}; for(const ch of said) saidSet[ch]=(saidSet[ch]||0)+1;
-      const marked = Array.from(target).map(ch=>{
-        if(saidSet[ch]>0){ saidSet[ch]--; return '<span class="ok">'+ch+'</span>'; }
-        return '<span class="bad">'+ch+'</span>';
-      }).join("");
-      res.innerHTML =
-        '<div class="score-card">'+
-          '<div class="score-top"><div class="score-ring" style="background:'+g.color+'"><b>'+score+'</b><small>/ 100</small></div>'+
-          '<div class="score-summary"><b style="color:'+g.color+'">'+(lang==="zh"?"发音评分：":"Pronunciation: ")+g.label+'</b>'+
-          '<p>'+(score>=75?(lang==="zh"?"说得不错，保持！":"Nicely done, keep it up!"):(lang==="zh"?"红色字没读到，再听示范练一次。":"Red characters were missed — listen & try again."))+'</p></div></div>'+
-          '<div class="score-row"><span class="lb">'+(lang==="zh"?"准确度":"Accuracy")+'</span><span class="score-bar"><i style="width:'+accuracy+'%;background:'+barColor(accuracy)+'"></i></span><span class="vl">'+accuracy+'</span></div>'+
-          '<div class="score-row"><span class="lb">'+(lang==="zh"?"完整度":"Complete")+'</span><span class="score-bar"><i style="width:'+completeness+'%;background:'+barColor(completeness)+'"></i></span><span class="vl">'+completeness+'</span></div>'+
-          '<div class="score-row"><span class="lb">'+(lang==="zh"?"流利度":"Fluency")+'</span><span class="score-bar"><i style="width:'+fluency+'%;background:'+barColor(fluency)+'"></i></span><span class="vl">'+fluency+'</span></div>'+
-          '<div class="score-said">'+(lang==="zh"?"你读到：":"You read: ")+marked+'</div>'+
-          '<div class="score-best">🏆 '+(lang==="zh"?"本课最佳：":"Personal best: ")+best+' / 100</div>'+
-        '</div>';
+      const marked = markSaid(target, said);
+      renderSpeakingScore(res, target, {accuracy,completeness,fluency,overall:score}, marked, best, "local");
       mic.classList.remove("listening"); mic.textContent=lang==="zh"?"🎤 再录一次":"🎤 Record again";
+      // 登录用户异步叠加 AI 精评
+      refineWithAI(res, target, said, conf, marked);
     };
     r.onerror = ()=>{ mic.classList.remove("listening"); mic.textContent=lang==="zh"?"🎤 按住说话":"🎤 Tap to record"; res.innerHTML="⚠️ "+(lang==="zh"?"未获取麦克风权限，请允许后重试或直接点完成":"Mic denied — allow access or press finish"); };
     r.start();
