@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Chinese Pronunciation Checker — Instant Speaking Score | HanziFace</title>
+<meta name="description" content="Check your Chinese pronunciation for free. Speak a sentence, get an instant accuracy, completeness and fluency score with character-by-character feedback. No sign-up needed to try.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://hanziface.com/chinese-pronunciation-checker">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Chinese Pronunciation Checker — Instant Speaking Score | HanziFace">
+<meta property="og:description" content="Speak a Chinese sentence, get an instant score with character-by-character feedback. Free to try, no sign-up needed.">
+<meta property="og:url" content="https://hanziface.com/chinese-pronunciation-checker">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "HanziFace Chinese Pronunciation Checker",
+      "url": "https://hanziface.com/chinese-pronunciation-checker",
+      "description": "Free browser-based tool that scores Mandarin pronunciation with accuracy, completeness and fluency feedback, character by character.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any modern web browser with a microphone",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "provider": { "@type": "Organization", "name": "HanziFace", "url": "https://hanziface.com" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the free Chinese pronunciation checker work?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pick a sample sentence, press the microphone button and read it aloud. Your browser's speech recognition transcribes what you said, then the tool compares it with the target sentence and scores accuracy, completeness and fluency, highlighting each character you read correctly or missed." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the pronunciation checker really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The instant scoring tool is free to use and needs no sign-up. Your best score per sentence is saved in your browser. An optional AI scoring upgrade with tone analysis and personalised advice is available after creating a free account." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it check Chinese tones?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The free instant score covers accuracy, completeness and fluency based on the recognised characters. Detailed tone analysis and personalised coaching are part of the AI scoring upgrade inside HanziFace lessons." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which browsers support voice input?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Chrome and Edge support Chinese speech recognition in the browser. In other browsers you can still listen to the native pronunciation and read along; the scoring buttons will show a clear message when voice input is unavailable." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--red:#c0392b;--red-dark:#96281b;--gold:#d4a017;--gold-light:#f6e7c1;--ink:#1f2937;--muted:#6b7280;--line:#e7e2d8;--bg:#faf7f0;--card:#fff;--purple:#7b4ea0;--green:#2e7d32}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:3px solid var(--gold);box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.nav{display:flex;align-items:center;gap:14px;height:66px;flex-wrap:wrap}
+.logo img{height:44px;width:auto;display:block}
+.nav a{color:var(--ink);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:8px}
+.nav a:hover{background:var(--gold-light);color:var(--red-dark)}
+.spacer{flex:1}
+main{padding:30px 0 40px}
+.crumbs{font-size:12px;color:var(--muted);margin-bottom:18px}
+.crumbs a{color:var(--muted)}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;margin-bottom:6px}
+h1{font-size:32px;color:var(--red-dark);margin-bottom:6px;line-height:1.35}
+.lead{font-size:16px;color:#4b5563;margin-bottom:22px;max-width:720px}
+h2{font-size:20px;color:var(--red-dark);margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--gold-light)}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 28px;box-shadow:0 4px 20px rgba(0,0,0,.04)}
+.sent-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sent-list button{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink);transition:.15s}
+.sent-list button:hover{border-color:var(--gold)}
+.sent-list button.on{background:var(--red-dark);color:#fff;border-color:var(--red-dark)}
+.target{background:#faf8f2;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:18px 20px;text-align:center;margin-bottom:16px}
+.target .zh{font-size:30px;line-height:1.5}
+.target .py{font-size:15px;color:var(--purple);margin-top:5px}
+.target .en{font-size:14px;color:var(--muted);font-style:italic;margin-top:4px}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{border:none;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn-play{background:var(--gold-light);color:var(--red-dark)}
+.btn-play:hover{background:#f0d998}
+.btn-rec{background:var(--red-dark);color:#fff}
+.btn-rec:hover{background:var(--red)}
+.btn-rec.listening{background:var(--purple);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+.score-card{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left}
+.score-top{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:12px}
+.score-ring{width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+.score-ring b{font-size:27px;line-height:1}
+.score-ring small{font-size:10px;opacity:.9}
+.score-summary b{font-size:17px}
+.score-summary p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.score-row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.score-row .lb{width:70px;color:var(--muted)}
+.score-bar{flex:1;height:8px;background:#eef1f5;border-radius:999px;overflow:hidden}
+.score-bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.score-row .vl{width:34px;text-align:right;font-weight:700}
+.score-said{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.8;text-align:center}
+.score-said .ok{color:var(--green);font-weight:700}
+.score-said .bad{color:var(--red);text-decoration:underline}
+.score-best{text-align:center;font-size:12px;color:var(--gold);font-weight:700;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.step b{display:block;color:var(--red-dark);font-size:15px;margin-bottom:5px}
+.step p{font-size:13px;color:var(--muted)}
+.cta{background:var(--red-dark);color:#fff;border-radius:14px;padding:24px 28px;margin:28px 0 10px}
+.cta h3{font-size:20px;margin-bottom:8px}
+.cta p{color:#fff;font-size:14px;margin:6px 0}
+.cta ul{margin:10px 0 10px 20px;font-size:14px}
+.cta a{color:var(--gold-light);font-weight:700}
+.faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 20px}
+.faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.faq details:last-child{border-bottom:none}
+.faq summary{cursor:pointer;font-weight:700;color:var(--red-dark);font-size:15px}
+.faq p{font-size:14px;color:var(--muted);margin-top:8px}
+.hf-next-hd{display:flex;align-items:center;gap:10px;margin:26px 0 14px}
+.hf-next-hd b{font-size:12px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.hf-next-hd i{flex:1;height:1px;background:var(--line)}
+.hf-next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.hf-next-grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);transition:.15s}
+.hf-next-grid a:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.hf-next-grid a span{display:block;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
+.hf-next-grid a strong{display:block;font-size:15px;margin-bottom:5px}
+.hf-next-grid a em{display:block;font-size:12px;color:var(--muted);font-style:normal;line-height:1.55}
+footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca3af;font-size:12px;text-align:center}
+footer a{color:inherit;text-decoration:underline}
+@media(max-width:640px){.target .zh{font-size:25px}h1{font-size:25px}.nav{gap:6px}.nav a{font-size:12px;padding:5px 7px}.two{grid-template-columns:1fr}.score-row .lb{width:58px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="/"><img src="hanziface-logo.svg" alt="HanziFace"></a>
+<a href="/">Home</a><a href="/poetry-ip">Poetry Lab</a><a href="/idiom-ip">Idiom Lab</a>
+<a href="/culture-ip">Culture Lab</a><a href="/news-ip">News Lab</a>
+<div class="spacer"></div><a href="/#pricing">See Pro</a>
+</div></header>
+<main class="wrap">
+<div class="crumbs"><a href="/">Home</a> › <a href="/free-chinese-lessons">Free Lessons</a> › Pronunciation Checker</div>
+<div class="kicker">HANZIFACE · FREE TOOL</div>
+<h1>Free Chinese Pronunciation Checker</h1>
+<p class="lead">Speak a sentence, get an instant score. Pick one of the sample sentences below, press the microphone, and read it aloud — the tool shows how much of what you said matched the target, character by character. No sign-up needed to try.</p>
+
+<div class="tool">
+<div class="sent-list" id="sentList"></div>
+<div class="target" id="targetBox"></div>
+<div class="controls">
+<button class="btn btn-play" id="btnPlay" type="button">🔊 Listen</button>
+<button class="btn btn-rec" id="btnRec" type="button">🎤 Tap to speak</button>
+</div>
+<p class="hint">Uses your browser's speech recognition (best in Chrome or Edge). Your voice stays on your device — nothing is uploaded for the free score.</p>
+<div id="scoreBox"></div>
+</div>
+
+<h2>How it works</h2>
+<div class="two">
+<div class="step"><b>1. Pick a sentence</b><p>Choose a short, useful sentence with pinyin and English meaning.</p></div>
+<div class="step"><b>2. Listen first</b><p>Tap Listen to hear native-style pronunciation, then repeat out loud.</p></div>
+<div class="step"><b>3. Speak</b><p>Tap the microphone and say the sentence. Your browser transcribes it.</p></div>
+<div class="step"><b>4. See your score</b><p>Get accuracy, completeness and fluency scores, with every character marked correct or missed.</p></div>
+</div>
+
+<div class="cta">
+<h3>Want tone analysis and coaching?</h3>
+<p>The free score above checks the characters you read. Create a free HanziFace account to unlock AI scoring inside the lessons — with tone feedback, personalised advice and a personal best that syncs across devices.</p>
+<ul>
+<li>AI pronunciation score with a tone dimension</li>
+<li>Character-by-character feedback and short, actionable advice</li>
+<li>50 structured lessons, 51 dialogues and 78 graded readers</li>
+</ul>
+<p><a href="/#pricing">Create a free account / see plans →</a></p>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+<details open><summary>How does the free pronunciation checker work?</summary><p>Pick a sample sentence and press the microphone. Your browser's speech recognition transcribes what you said, and the tool compares it against the target — scoring accuracy, completeness and fluency, and highlighting each character you read correctly or missed. Your best score per sentence is saved in your browser.</p></details>
+<details><summary>Is it really free?</summary><p>Yes. The instant score needs no sign-up and no payment. An optional AI upgrade with tone analysis and personalised coaching is available after creating a free account.</p></details>
+<details><summary>Does it check tones?</summary><p>The instant score covers accuracy, completeness and fluency from the recognised characters. Detailed tone analysis is part of the AI scoring upgrade in HanziFace lessons.</p></details>
+<details><summary>Which browsers support voice input?</summary><p>Chrome and Edge support Chinese speech recognition in the browser. In other browsers you can still listen to the pronunciation and read along; a clear message appears when voice input is unavailable.</p></details>
+</div>
+
+<div class="hf-next-hd"><b>KEEP LEARNING</b><i></i></div>
+<div class="hf-next-grid">
+<a href="/free-chinese-lessons"><span style="color:var(--red)">ALL FREE LESSONS</span><strong>Browse every free lesson</strong><em>Poems, idioms, culture and real life — one place.</em></a>
+<a href="/graded-readers"><span style="color:var(--purple)">GRADED READERS</span><strong>78 leveled stories</strong><em>HSK 1–6 reading with pinyin and translation.</em></a>
+<a href="/chinese-skills"><span style="color:var(--purple)">CHINESE SKILLS</span><strong>Tones &amp; characters lab</strong><em>Practise tones, radicals and stroke order.</em></a>
+<a href="/scenario-l1"><span style="color:var(--purple)">L1 CONVERSATIONS</span><strong>Start speaking</strong><em>12 free survival Chinese dialogues.</em></a>
+</div>
+</main>
+<footer><div class="wrap">© 2026 HanziFace · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a> · <a href="mailto:support@hanziface.com">Support</a></div></footer>
+<script>
+var SENTENCES = [
+  {id:"s1", zh:"你好吗？", py:"Nǐ hǎo ma?", en:"How are you?"},
+  {id:"s2", zh:"谢谢，我很好。", py:"Xièxie, wǒ hěn hǎo.", en:"Thank you, I'm fine."},
+  {id:"s3", zh:"我想学中文。", py:"Wǒ xiǎng xué Zhōngwén.", en:"I want to learn Chinese."},
+  {id:"s4", zh:"今天天气不错。", py:"Jīntiān tiānqì búcuò.", en:"The weather is nice today."},
+  {id:"s5", zh:"你叫什么名字？", py:"Nǐ jiào shénme míngzi?", en:"What is your name?"}
+];
+var cur = SENTENCES[0];
+var scoreBox = document.getElementById("scoreBox");
+var btnRec = document.getElementById("btnRec");
+
+function clean(s){ return String(s||"").replace(/[，。！？、,.!?、《》\s]/g,""); }
+function lcsLen(a,b){
+  var m=a.length,n=b.length,dp=new Array(n+1).fill(0);
+  for(var i=1;i<=m;i++){ var prev=0; for(var j=1;j<=n;j++){ var t=dp[j]; dp[j]=a[i-1]===b[j-1]?prev+1:Math.max(dp[j],dp[j-1]); prev=t; } }
+  return dp[n];
+}
+function barColor(v){ return v>=80?"#2e7d32":v>=60?"#d4a017":"#c0392b"; }
+function grade(score){
+  if(score>=90) return {label:"Excellent",color:"#2e7d32"};
+  if(score>=75) return {label:"Good",color:"#5b8c2a"};
+  if(score>=60) return {label:"Pass",color:"#d4a017"};
+  return {label:"Keep going",color:"#c0392b"};
+}
+function markSaid(target, said){
+  var set={}; for(var i=0;i<said.length;i++) set[said[i]]=(set[said[i]]||0)+1;
+  var out="";
+  for(var ch of target){ if(set[ch]>0){ set[ch]--; out+='<span class="ok">'+ch+'</span>'; } else { out+='<span class="bad">'+ch+'</span>'; } }
+  return out;
+}
+function bestKey(id){ return "hf_pron_best_"+id; }
+
+function renderSentences(){
+  var list=document.getElementById("sentList");
+  list.innerHTML=SENTENCES.map(function(s){
+    return '<button type="button" data-id="'+s.id+'" class="'+(s.id===cur.id?"on":"")+'">'+s.zh+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){
+      cur = SENTENCES.filter(function(s){return s.id===b.getAttribute("data-id");})[0];
+      renderSentences(); renderTarget(); scoreBox.innerHTML="";
+    });
+  });
+}
+function renderTarget(){
+  document.getElementById("targetBox").innerHTML =
+    '<div class="zh">'+cur.zh+'</div><div class="py">'+cur.py+'</div><div class="en">'+cur.en+'</div>';
+}
+function speak(){
+  if(!window.speechSynthesis){ alert("Text-to-speech is not supported in this browser."); return; }
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(cur.zh.replace(/[？?。，,]/g,""));
+  u.lang="zh-CN"; u.rate=0.8;
+  window.speechSynthesis.speak(u);
+}
+function showScore(said, conf){
+  var target=clean(cur.zh), heard=clean(said);
+  var lcs=lcsLen(heard,target);
+  var accuracy=target.length?Math.min(100,Math.round(lcs/Math.max(heard.length,1)*100)):0;
+  var completeness=target.length?Math.min(100,Math.round(lcs/target.length*100)):0;
+  var fluency=conf>=0?Math.round(conf*100):completeness;
+  var overall=Math.round(accuracy*0.45+completeness*0.40+fluency*0.15);
+  var g=grade(overall);
+  var key=bestKey(cur.id);
+  var best=Math.max(overall,parseInt(localStorage.getItem(key)||"0",10)||0);
+  if(overall>0){ try{localStorage.setItem(key,String(best));}catch(e){} }
+  var marked=markSaid(target,heard);
+  var advice=overall>=75?"Nicely done — keep it up!":"Some characters were missed. Listen again and repeat.";
+  scoreBox.innerHTML=
+    '<div class="score-card">'+
+      '<div class="score-top"><div class="score-ring" style="background:'+g.color+'"><b>'+overall+'</b><small>/ 100</small></div>'+
+      '<div class="score-summary"><b style="color:'+g.color+'">Pronunciation: '+g.label+'</b><p>'+advice+'</p></div></div>'+
+      '<div class="score-row"><span class="lb">Accuracy</span><span class="score-bar"><i style="width:'+accuracy+'%;background:'+barColor(accuracy)+'"></i></span><span class="vl">'+accuracy+'</span></div>'+
+      '<div class="score-row"><span class="lb">Complete</span><span class="score-bar"><i style="width:'+completeness+'%;background:'+barColor(completeness)+'"></i></span><span class="vl">'+completeness+'</span></div>'+
+      '<div class="score-row"><span class="lb">Fluency</span><span class="score-bar"><i style="width:'+fluency+'%;background:'+barColor(fluency)+'"></i></span><span class="vl">'+fluency+'</span></div>'+
+      '<div class="score-said">You read: '+marked+'</div>'+
+      '<div class="score-best">Personal best for this sentence: '+best+' / 100</div>'+
+    '</div>';
+}
+
+function record(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ scoreBox.innerHTML='<p class="hint">Speech recognition is not supported in this browser. Try Chrome or Edge — you can still use Listen to practise.</p>'; return; }
+  var started=Date.now();
+  try{
+    var r=new SR(); r.lang="zh-CN"; r.interimResults=false; r.maxAlternatives=1;
+    btnRec.classList.add("listening"); btnRec.textContent="Listening...";
+    r.onresult=function(e){
+      var transcript=e.results[0][0].transcript;
+      var conf=typeof e.results[0][0].confidence==="number"?e.results[0][0].confidence:-1;
+      showScore(transcript,conf);
+      btnRec.classList.remove("listening"); btnRec.textContent="Tap to speak again";
+    };
+    r.onerror=function(){
+      btnRec.classList.remove("listening"); btnRec.textContent="Tap to speak";
+      scoreBox.innerHTML='<p class="hint">Microphone access was denied or nothing was heard. Allow the mic and try again.</p>';
+    };
+    r.onend=function(){ btnRec.classList.remove("listening"); };
+    r.start();
+  }catch(e){ scoreBox.innerHTML='<p class="hint">Could not start the microphone: '+e.message+'</p>'; btnRec.classList.remove("listening"); }
+}
+document.getElementById("btnPlay").addEventListener("click",speak);
+btnRec.addEventListener("click",record);
+renderSentences(); renderTarget();
+</script>
+</body>
+</html>
