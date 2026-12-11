@@ -78,13 +78,15 @@
   .ip-btn:hover{background:var(--gold-light);border-color:var(--gold)}
   .ip-btn img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--gold-light)}
   .ip-btn .ip-new{font-size:9px;font-weight:800;letter-spacing:.4px;background:var(--red);color:#fff;border-radius:999px;padding:1px 6px}
-  .ip-card{display:none;position:absolute;top:calc(100% + 10px);right:0;width:320px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.16);padding:18px;z-index:85;text-align:center}
+  .ip-card{display:none;position:absolute;top:calc(100% + 10px);right:0;width:380px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.16);padding:18px;z-index:85;text-align:center}
   .ip-card.open{display:block}
   .ip-card img.ip-hero{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 8px;display:block}
   .ip-card h3{font-size:16px;color:var(--red-dark);margin:0 0 4px}
   .ip-card .ip-sub{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 12px}
-  .ip-card .ip-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left;margin:0 0 12px}
-  .ip-card .ip-roles span{font-size:11px;color:var(--ink);background:#faf7f0;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .ip-card .ip-roles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}
+  .ip-card .ip-role{display:block;text-align:center}
+  .ip-card .ip-role img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;border:2px solid var(--line);display:block;margin-bottom:4px}
+  .ip-card .ip-role span{display:block;font-size:10px;color:var(--ink);font-weight:700;line-height:1.3}
   .ip-card .ip-note{font-size:11px;color:var(--muted);background:var(--gold-light);border-radius:8px;padding:8px 10px;margin:0 0 10px}
   .ip-card a.ip-cta{display:block;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:9px;text-decoration:none}
   .ip-card a.ip-cta:hover{background:var(--red-dark)}
@@ -347,12 +349,11 @@
         <h3>Meet the Monkey Crew</h3>
         <p class="ip-sub">Original clay-figurine characters who teach Chinese through short, funny sketches. Xiao-Nao says it wrong — his friends set it right.</p>
         <div class="ip-roles">
-          <span>🐒 Xiao-Nao — the learner</span>
-          <span>🥁 Sheng-Guai — tones</span>
-          <span>📜 Zi-Jing — characters</span>
-          <span>🖌️ Bi-Sheng — stroke order</span>
-          <span>🥟 Ba-Jie — daily talk</span>
-          <span>🎭 100% original design</span>
+          <div class="ip-role"><img src="monkey-nao.webp" alt="Xiao-Nao" width="60" height="60" loading="lazy"><span>Xiao-Nao<br>learner</span></div>
+          <div class="ip-role"><img src="monkey-shengguai.webp" alt="Sheng-Guai" width="60" height="60" loading="lazy"><span>Sheng-Guai<br>tones</span></div>
+          <div class="ip-role"><img src="monkey-zijing.webp" alt="Zi-Jing" width="60" height="60" loading="lazy"><span>Zi-Jing<br>characters</span></div>
+          <div class="ip-role"><img src="monkey-bisheng.webp" alt="Bi-Sheng" width="60" height="60" loading="lazy"><span>Bi-Sheng<br>strokes</span></div>
+          <div class="ip-role"><img src="monkey-bajie.webp" alt="Ba-Jie" width="60" height="60" loading="lazy"><span>Ba-Jie<br>daily talk</span></div>
         </div>
         <p class="ip-note">Short videos are in production. Follow along — and learn the phrases they act out in our free lessons.</p>
         <a class="ip-cta" href="free-chinese-lessons.html">Explore free lessons →</a>
