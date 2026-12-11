@@ -72,6 +72,23 @@
   .btn-gold{background:var(--gold);color:#fff}
   .btn:disabled{opacity:.5;cursor:not-allowed}
   .lang-toggle{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;color:var(--muted)}
+  /* Monkey Crew IP entry (static teaser, no video) */
+  .ip-entry{position:relative}
+  .ip-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px 3px 4px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--red-dark);white-space:nowrap;transition:.15s}
+  .ip-btn:hover{background:var(--gold-light);border-color:var(--gold)}
+  .ip-btn img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--gold-light)}
+  .ip-btn .ip-new{font-size:9px;font-weight:800;letter-spacing:.4px;background:var(--red);color:#fff;border-radius:999px;padding:1px 6px}
+  .ip-card{display:none;position:absolute;top:calc(100% + 10px);right:0;width:320px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.16);padding:18px;z-index:85;text-align:center}
+  .ip-card.open{display:block}
+  .ip-card img.ip-hero{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 8px;display:block}
+  .ip-card h3{font-size:16px;color:var(--red-dark);margin:0 0 4px}
+  .ip-card .ip-sub{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+  .ip-card .ip-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left;margin:0 0 12px}
+  .ip-card .ip-roles span{font-size:11px;color:var(--ink);background:#faf7f0;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+  .ip-card .ip-note{font-size:11px;color:var(--muted);background:var(--gold-light);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+  .ip-card a.ip-cta{display:block;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:9px;text-decoration:none}
+  .ip-card a.ip-cta:hover{background:var(--red-dark)}
+  @media(max-width:900px){.ip-btn span.ip-label,.ip-btn .ip-new{display:none}.ip-btn{padding:3px}.ip-card{right:-40px}}
   main{padding:34px 0 80px}
   /* hero */
   .hero{display:flex;gap:40px;align-items:center;margin:20px 0 50px}
@@ -320,6 +337,27 @@
     <a href="member.html" title="Sign in / My learning">My Learning</a>
     <a href="contact.html" title="Contact us / 提需求">Contact</a>
     <div data-page-node-id="jddZqGaWso2R0tw3uN2BV4" class="spacer"></div>
+    <div class="ip-entry" id="ip-entry">
+      <button class="ip-btn" type="button" onclick="toggleIP(event)" aria-expanded="false" aria-controls="ip-card" title="Meet the Monkey Crew">
+        <img src="monkey-nao.webp" alt="Xiao-Nao the monkey" width="30" height="30">
+        <span class="ip-label">Monkey Crew</span><span class="ip-new">NEW</span>
+      </button>
+      <div class="ip-card" id="ip-card" role="dialog" aria-label="Meet the Monkey Crew">
+        <img class="ip-hero" src="monkey-nao.webp" alt="Xiao-Nao — the monkey who always gets Chinese wrong" width="104" height="104">
+        <h3>Meet the Monkey Crew</h3>
+        <p class="ip-sub">Original clay-figurine characters who teach Chinese through short, funny sketches. Xiao-Nao says it wrong — his friends set it right.</p>
+        <div class="ip-roles">
+          <span>🐒 Xiao-Nao — the learner</span>
+          <span>🥁 Sheng-Guai — tones</span>
+          <span>📜 Zi-Jing — characters</span>
+          <span>🖌️ Bi-Sheng — stroke order</span>
+          <span>🥟 Ba-Jie — daily talk</span>
+          <span>🎭 100% original design</span>
+        </div>
+        <p class="ip-note">Short videos are in production. Follow along — and learn the phrases they act out in our free lessons.</p>
+        <a class="ip-cta" href="free-chinese-lessons.html">Explore free lessons →</a>
+      </div>
+    </div>
     <button data-page-node-id="fWClyLqVkLT7o1CvhVwEZq" class="lang-toggle" onclick="toggleLang()"><!--pnid:4J0zd2Ns1FQggNI2fHBflg-->EN / 中文</button>
     <button data-page-node-id="oI8hkefJ1KvBf6BjcKt9Jk" class="btn btn-red" id="cta-start" onclick="go('courses')"><!--pnid:vPqBHwMKq9H8jI1NphK6Dc-->Start free</button>
   </div>
@@ -1953,6 +1991,21 @@ function toggleLang(){
   document.getElementById("cta-start").textContent = t("cta-start");
   go(currentView, cur ? cur.id : undefined);
 }
+function toggleIP(e){
+  e.stopPropagation();
+  var card=document.getElementById("ip-card"), btn=e.currentTarget;
+  if(!card||!btn) return;
+  var open=card.classList.toggle("open");
+  btn.setAttribute("aria-expanded", open?"true":"false");
+}
+document.addEventListener("click", function(e){
+  var card=document.getElementById("ip-card"), entry=document.getElementById("ip-entry");
+  if(card&&entry&&!entry.contains(e.target)){
+    card.classList.remove("open");
+    var btn=entry.querySelector(".ip-btn");
+    if(btn) btn.setAttribute("aria-expanded","false");
+  }
+});
 
 /* 启动：先异步完成鉴权与内容拉取，再渲染（避免付费内容注入后视图不刷新） */
 document.getElementById("cta-start").textContent = t("cta-start");
