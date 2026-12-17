@@ -1138,6 +1138,10 @@ const CONFIG = {
      付费内容的可见性始终由后端 entitlements 决定，与此开关无关。 */
   PAYMENTS_ENABLED: true,
   PRO_PAYMENT_LINK: "https://pancake.waffo.ai/store/hanziface-w5tzycv1/product/PROD_046acx8T9WzmuUv9ldsZwt?type=onetime&currency=USD", /* Waffo $99 Pro 支付链接（生产环境，年付 · pro）*/
+  /* 终身档：Waffo 商品链接待后台创建后填入。为空时按钮显示 Coming soon，不跳转、不收款。
+     商品命名必须含 Lifetime / Founding / 终身，Webhook 才能识别为 lifetime（永久，不写 expires_at）。 */
+  LIFETIME_PAYMENT_LINK: "",   /* Pro 终身 $188 一次性 */
+  FOUNDING_PAYMENT_LINK: "",   /* 创世价 $149 一次性（首发限前 50 名） */
   AI_SCORE_URL: "https://hanziface-ai-score.zzf200912.workers.dev", /* 真 AI 发音评分 Worker（Workers AI，免密钥）*/
   /* 价格本地化：本站产品以 USD 计价，
      故主价保留美元（与真实扣款一致），下方显示"约合本币"参考行，绝不暗示按本币扣款。
@@ -1262,7 +1266,7 @@ const AUTH = {
     const ent = rows && rows[0];
     const active = !!ent && !!ent.paid_at && (!ent.expires_at || new Date(ent.expires_at) > new Date());
     this.plan = active ? ent.plan : "free";
-    this.entitled = active && (ent.plan==="premium" || ent.plan==="pro");
+    this.entitled = active && (ent.plan==="premium" || ent.plan==="pro" || ent.plan==="lifetime");
     if(this.entitled) await this.loadContent();
     try{ if(typeof PROGRESS_SYNC!=="undefined") await PROGRESS_SYNC.pull(); }catch(e){}
     this.checking=false;
@@ -1600,6 +1604,22 @@ function renderPricing(){
         <li>Priority support (48h)</li>
       </ul>
       <button class="btn btn-red" onclick="checkoutPro()">${CONFIG.PRO_PAYMENT_LINK ? "Go Pro" : "Coming soon"}</button>
+    </div>
+    <div class="plan" style="border:2px solid #7b4ea0">
+      <div style="display:inline-block;background:#4b2e83;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:6px">PAY ONCE · KEEP FOREVER</div>
+      <h3>Pro Lifetime</h3><div class="price">$188<small style="font-size:14px;color:#6b7280"> one-time</small></div>
+      ${localPriceLine(188)}
+      <p style="font-size:12px;color:#9ca3af">Founding price $149 for the first 50 learners · no renewal, no auto-charge, ever</p>
+      <ul>
+        <li class="incl-hi"><b>Everything in Pro — all current content</b><br>50 lessons · 51 dialogues · 100 graded readers · 100 poems · 100 idioms · 24 culture IP · 36 news · HSK 1–6 mocks</li>
+        <li><b>Major updates in the first 12 months</b><br>New content libraries, curricula and tools — included at no extra cost</li>
+        <li>All skills labs, export tools &amp; digital certificates</li>
+        <li><b>AI speaking coaching</b> — 15 precise scores per day, same for every account</li>
+        <li class="n">Major updates released after the first 12 months</li>
+        <li class="n">1-on-1 tutoring, physical goods, third-party fees</li>
+      </ul>
+      <button class="btn btn-red" onclick="checkoutLifetime()">${CONFIG.LIFETIME_PAYMENT_LINK ? "Get Lifetime · $188" : "Coming soon"}</button>
+      <div style="margin-top:8px"><button class="btn btn-gold" onclick="checkoutFounding()">${CONFIG.FOUNDING_PAYMENT_LINK ? "Founding · $149 (first 50)" : "Founding $149 · Coming soon"}</button></div>
     </div>
     <div class="plan">
       <h3>Schools</h3><div class="price" style="font-size:22px">Custom</div>
@@ -2020,6 +2040,24 @@ function checkoutPro(){
   }
   if(!AUTH.isLoggedIn()){ openLogin("Pro"); return; }
   window.location.href = CONFIG.PRO_PAYMENT_LINK;
+}
+/* 终身档：链接未配置时只提示、不跳转，杜绝"按钮上线但付款到错误商品"。
+   真正门禁在 Supabase entitlements + RLS，前端仅控制入口显示。 */
+function checkoutLifetime(){
+  if(!CONFIG.PAYMENTS_ENABLED || !CONFIG.LIFETIME_PAYMENT_LINK){
+    toast(lang==="zh"?"终身档收款通道开通中，敬请期待":"Lifetime checkout is coming soon — stay tuned");
+    return;
+  }
+  if(!AUTH.isLoggedIn()){ openLogin("Pro Lifetime"); return; }
+  window.location.href = CONFIG.LIFETIME_PAYMENT_LINK;
+}
+function checkoutFounding(){
+  if(!CONFIG.PAYMENTS_ENABLED || !CONFIG.FOUNDING_PAYMENT_LINK){
+    toast(lang==="zh"?"创世价收款通道开通中，敬请期待":"Founding checkout is coming soon — stay tuned");
+    return;
+  }
+  if(!AUTH.isLoggedIn()){ openLogin("Pro Lifetime"); return; }
+  window.location.href = CONFIG.FOUNDING_PAYMENT_LINK;
 }
 function toggleLang(){
   lang = lang==="en" ? "zh" : "en";
