@@ -33,6 +33,7 @@ main{padding:26px 0 80px}
 .kv .v{font-size:15px;font-weight:700;margin-top:3px;word-break:break-all}
 .plan-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px}
 .plan-pro{background:#4a2c6d;color:#f5d76e}
+.plan-lifetime{background:linear-gradient(135deg,#b8860b,#d4a017);color:#fff}
 .plan-premium{background:#1f2937;color:#f5d76e}
 .plan-free{background:#e5e7eb;color:#6b7280}
 .email-in{width:100%;max-width:420px;padding:11px 13px;border:2px solid var(--line);border-radius:9px;font-size:15px}
@@ -239,10 +240,11 @@ main{padding:26px 0 80px}
     var active=!!(e&&e.paid_at&&(!e.expires_at||new Date(e.expires_at)>new Date()));
     var plan=active?e.plan:"free";
     document.getElementById("kvEmail").textContent=user.email;
-    var pb=document.getElementById("kvPlan");pb.textContent=plan.toUpperCase();pb.className="plan-badge plan-"+(plan==="pro"?"pro":plan==="premium"?"premium":"free");
+    var pb=document.getElementById("kvPlan");pb.textContent=plan.toUpperCase();pb.className="plan-badge plan-"+(plan==="pro"?"pro":plan==="lifetime"?"lifetime":plan==="premium"?"premium":"free");
     document.getElementById("kvExpiry").textContent=(e&&e.expires_at)?new Date(e.expires_at).toLocaleDateString():(e&&e.paid_at?"Lifetime access":"—");
     document.getElementById("kvStatus").textContent=active?"✓ Active":(e&&e.paid_at?"Expired — renew to continue":"Free account");
     document.getElementById("upgradeNote").textContent=
+      plan==="lifetime"?"You have Pro Lifetime access — all current content and major updates for 12 months. No renewal needed.":
       plan==="pro"?"You have full Pro access — all Premium content plus the 4 Pro-only labs.":
       plan==="premium"?"You have Premium access. Upgrade to Pro for the Culture IP, News, Poetry and Idiom labs.":"You are on the free plan. Sign in with a purchased email to unlock paid lessons.";
     showSignedIn();
