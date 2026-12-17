@@ -1654,6 +1654,7 @@ function renderPlayer(){
       <div class="en">${l.speak.en}</div>
       <button class="mic-btn" id="mic" onclick="startRec()">${lang==="zh"?"🎤 按住说话（点击开始）":"🎤 Tap to record"}</button>
       <div class="sr-note">${lang==="zh"?"需要 Chrome/Edge 且授权麦克风；不支持时点击上方按钮听示范并自行跟读即可通过。":"Requires Chrome/Edge + mic permission. If unsupported, listen to the model audio and repeat aloud to pass."}</div>
+      <div id="ai-quota" style="font-size:12px;color:#6b7280;margin-top:8px"></div>
       <div id="sr-result" style="margin-top:10px;font-weight:600"></div>
       <button class="btn btn-gold" style="margin-top:14px" onclick="speakOK=true;curStep=4;renderPlayer()">${lang==="zh"?"我读完了，完成课程 ✓":"Done speaking — finish ✓"}</button>
     </div>`;
@@ -1680,6 +1681,23 @@ function renderPlayer(){
       <div class="step-tabs">${tabs}</div>
       <div id="step-body">${body}</div>
     </div>`;
+  if(curStep===3) refreshAIQuota();
+}
+/* 进入口语环节时拉取当日 AI 精评剩余次数（仅登录用户） */
+async function refreshAIQuota(){
+  const box = document.getElementById("ai-quota");
+  if(!box || !AUTH.isLoggedIn() || !CONFIG.AI_SCORE_URL) return;
+  const token = AUTH.session && AUTH.session.access_token;
+  if(!token) return;
+  try{
+    const r = await fetch(CONFIG.AI_SCORE_URL+"/quota", {headers:{Authorization:"Bearer "+token}});
+    if(!r.ok) return;
+    const q = await r.json();
+    if(!q || typeof q.remaining!=="number") return;
+    box.innerHTML = (q.remaining>0)
+      ? (lang==="zh"?"✨ 今日 AI 精评剩余 ":"✨ AI scoring left today: ")+q.remaining+" / "+q.limit
+      : (lang==="zh"?"今日 AI 精评已用完，本地评分仍可用；明日 UTC 00:00 重置。":"Daily AI scoring used up — local scoring still works, resets 00:00 UTC.");
+  }catch(e){ /* 静默降级 */ }
 }
 function stepDone(i){
   if(!cur) return false;
@@ -1712,9 +1730,12 @@ function speakGrade(score){
 function barColor(v){ return v>=80?"#2e7d32":v>=60?"#d4a017":"#c0392b"; }
 
 /* 渲染发音评分卡（本地算法与 AI 结果共用同一套 UI） */
-function renderSpeakingScore(res, target, sc, marked, best, source){
+function renderSpeakingScore(res, target, sc, marked, best, source, quota){
   const score = sc.overall;
   const g = speakGrade(score);
+  const quotaRow = (source==="ai" && quota && typeof quota.remaining==="number")
+    ? '<div style="font-size:11px;color:#6b7280;margin-top:6px">'+(lang==="zh"?"今日 AI 精评剩余 ":"AI scoring left today: ")+quota.remaining+" / "+quota.limit+'</div>'
+    : '';
   const toneRow = (sc.tones!=null)
     ? '<div class="score-row"><span class="lb">'+(lang==="zh"?"声调":"Tones")+'</span><span class="score-bar"><i style="width:'+sc.tones+'%;background:'+barColor(sc.tones)+'"></i></span><span class="vl">'+sc.tones+'</span></div>'
     : '';
@@ -1735,6 +1756,7 @@ function renderSpeakingScore(res, target, sc, marked, best, source){
       toneRow+
       '<div class="score-said">'+(lang==="zh"?"你读到：":"You read: ")+marked+'</div>'+
       '<div class="score-best">🏆 '+(lang==="zh"?"本课最佳：":"Personal best: ")+best+' / 100</div>'+
+      quotaRow+
     '</div>';
 }
 
@@ -1761,6 +1783,12 @@ async function refineWithAI(res, target, said, conf, marked){
       body:JSON.stringify({ target:target, said:said, confidence:conf })
     });
     clearTimeout(t);
+    if(r.status===429){
+      /* 当日配额用尽：保留刚显示的本地分，追加提示 */
+      const qbox = document.getElementById("ai-quota");
+      if(qbox) qbox.innerHTML = (lang==="zh"?"今日 AI 精评已用完（15 次/日），当前为本地评分；明日 UTC 00:00 重置。":"Daily AI scoring limit reached (15/day) — showing local score, resets 00:00 UTC.");
+      return;
+    }
     if(!r.ok) return;
     const ai = await r.json();
     if(!ai || !ai.ai || typeof ai.overall!=="number") return;  // 未启用 AI 或本地兜底：保留本地分
@@ -1771,7 +1799,11 @@ async function refineWithAI(res, target, said, conf, marked){
     renderSpeakingScore(res, target, {
       accuracy:ai.accuracy, completeness:ai.completeness, fluency:ai.fluency,
       tones:ai.tones, overall:ai.overall, feedback:ai.feedback
-    }, marked, best, "ai");
+    }, marked, best, "ai", ai.quota);
+    const qbox = document.getElementById("ai-quota");
+    if(qbox && ai.quota && typeof ai.quota.remaining==="number"){
+      qbox.innerHTML = (lang==="zh"?"✨ 今日 AI 精评剩余 ":"✨ AI scoring left today: ")+ai.quota.remaining+" / "+ai.quota.limit;
+    }
   }catch(e){ /* 网络失败：保留本地分，不打扰用户 */ }
 }
 
