@@ -323,7 +323,7 @@ if(COURSES.length) render();
     const [ent,rows]=await Promise.all([entP,rowsP]);
     if(ent===null){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; session=null; showLogin(); return; }
     const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
-    const entitled=!!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"));
+    const entitled=!!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"||ent[0].plan==="lifetime"));
     if(!entitled){ gateWhy("Account: "+((ent&&ent[0]&&ent[0].plan)||"not found")+". This page needs Premium or Pro."); showLogin(); return; }
     if(!rows||!rows[0]||!rows[0].data){ gateWhy("Paid content could not be read."); showLogin(); return; }
     ROLES=rows[0].data.roles||{}; COURSES=rows[0].data.courses||[];

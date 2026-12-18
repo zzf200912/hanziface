@@ -229,7 +229,7 @@ footer a{color:#e8c96b;text-decoration:none}
     const [ent,rows]=await Promise.all([entP,rowsP]);
     if(ent===null){ gateWhy("Session expired — please sign in again."); try{localStorage.removeItem(SK)}catch(e){}; return; }
     const active=!!(ent&&ent[0]&&ent[0].paid_at&&(!ent[0].expires_at||new Date(ent[0].expires_at)>new Date()));
-    if(!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"))){
+    if(!(active&&ent&&ent[0]&&(ent[0].plan==="premium"||ent[0].plan==="pro"||ent[0].plan==="lifetime"))){
       gateWhy("Account: "+((ent&&ent[0]&&ent[0].plan)||"not found")+". This page needs Premium or Pro.");
       if(justSignedIn){ location.href="index.html?view=pricing"; }
       return;

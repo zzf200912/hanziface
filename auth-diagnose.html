@@ -92,7 +92,7 @@ async function run(){
   const e = ent && ent[0];
   row("s4","记录存在", e?"是":"否（查不到授权行）", e?"ok":"bad");
   if(e){
-    row("s4","plan", e.plan, e.plan==="pro"||e.plan==="premium"?"ok":"bad");
+    row("s4","plan", e.plan, e.plan==="pro"||e.plan==="premium"||e.plan==="lifetime"?"ok":"bad");
     row("s4","paid_at", e.paid_at||"(空)", e.paid_at?"ok":"bad");
     row("s4","expires_at", e.expires_at||"(空)", "warn");
     const active = !!(e.paid_at && (!e.expires_at || new Date(e.expires_at)>new Date()));
