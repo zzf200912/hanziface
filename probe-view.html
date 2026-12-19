@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>访问探针 · HanziFace 临时诊断</title>
+<style>
+  body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:20px;background:#f7f7f8;color:#222}
+  .wrap{max-width:1180px;margin:auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .note{background:#fff8e1;border:1px solid #ffe082;padding:10px 14px;border-radius:8px;margin:12px 0}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+  .stat{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px 16px;min-width:110px}
+  .stat b{font-size:20px;display:block}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+  th,td{border:1px solid #e0e0e0;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f0f0f2;position:sticky;top:0}
+  tr.self{background:#e8f5e9}
+  tr.cn{background:#ffebee}
+  .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;white-space:nowrap}
+  .tag.self{background:#c8e6c9;color:#1b5e20}
+  .tag.cn{background:#ffcdd2;color:#b71c1c}
+  .muted{color:#888}
+  button{padding:8px 16px;font-size:14px;cursor:pointer}
+  code{background:#f0f0f2;padding:1px 4px;border-radius:3px}
+  .err{color:#c62828;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HanziFace 访问探针 · 临时诊断</h1>
+  <div class="note">
+    数据保留 7 天。用你自己的浏览器访问过 <code>?hf_self=1</code> 后，该浏览器的事件会标为
+    <span class="tag self">你的浏览器</span>。这是临时诊断页，结论明确后应删除。
+  </div>
+  <button id="refresh">刷新数据</button>
+  <div class="stats" id="stats"></div>
+  <div class="err" id="err"></div>
+  <table id="tbl">
+    <thead><tr>
+      <th>时间（本地）</th><th>标记</th><th>国家 / 城市</th><th>页面</th><th>来源</th>
+      <th>语言 / 时区</th><th>屏幕 / DPR</th><th>ASN 组织</th><th>IP 哈希</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<script>
+const TOKEN = '5c387993cd2dae3b88bcd856a72e711c5c398023b7b8fbaa';
+const API = 'https://hanziface-ai-score.zzf200912.workers.dev/events?token=' + TOKEN + '&limit=100';
+
+function fmt(ts){ return new Date(ts).toLocaleString('zh-CN',{hour12:false}); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+async function load(){
+  document.getElementById('err').textContent = '';
+  try{
+    const r = await fetch(API, {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const rows = j.events || [];
+    let selfN=0, cnN=0, otherN=0;
+    document.querySelector('#tbl tbody').innerHTML = rows.map(function(e){
+      const isSelf = e.self === true;
+      const isCN = e.cf && e.cf.country === 'CN';
+      if(isSelf) selfN++; else if(isCN) cnN++; else otherN++;
+      const tag = isSelf
+        ? '<span class="tag self">你的浏览器</span>'
+        : (isCN ? '<span class="tag cn">中国访问</span>' : '<span class="muted">匿名</span>');
+      const ref = e.ref ? esc(e.ref) : '<span class="muted">直接</span>';
+      return '<tr class="' + (isSelf ? 'self' : (isCN ? 'cn' : '')) + '">' +
+        '<td>' + fmt(e.ts) + '</td>' +
+        '<td>' + tag + '</td>' +
+        '<td>' + esc(e.cf.country) + ' / ' + esc(e.cf.city) + '</td>' +
+        '<td>' + esc(e.page) + '</td>' +
+        '<td>' + ref + '</td>' +
+        '<td>' + esc(e.lang) + '<br><span class="muted">' + esc(e.tz) + '</span></td>' +
+        '<td>' + esc(e.screen) + '<br><span class="muted">' + esc(e.dpr) + '</span></td>' +
+        '<td>' + esc(e.cf.asOrganization) + '</td>' +
+        '<td><span class="muted">' + esc(e.ipHash) + '</span></td>' +
+      '</tr>';
+    }).join('');
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><b>' + j.count + '</b>总事件</div>' +
+      '<div class="stat"><b>' + selfN + '</b>你的浏览器</div>' +
+      '<div class="stat"><b>' + cnN + '</b>中国访问（非你）</div>' +
+      '<div class="stat"><b>' + otherN + '</b>其他匿名</div>';
+  }catch(err){
+    document.getElementById('err').textContent = '加载失败：' + err.message + '。可稍后重试，或告诉我，我直接把数据读给你。';
+  }
+}
+document.getElementById('refresh').onclick = load;
+load();
+</script>
+</body>
+</html>
