@@ -1,0 +1,12 @@
+# Version control internals — must never be published as static assets
+.git
+.git/**
+
+# Deployment / build configuration
+wrangler.jsonc
+.assetsignore
+
+# Local development scripts (not needed on the live site)
+_*.py
+*.pyc
+__pycache__/
