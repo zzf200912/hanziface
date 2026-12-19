@@ -72,4 +72,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0;border
 <div class="rel"><a href="learn-chinese-city-walk.html">Everyday street Chinese<span>hanziface.com</span></a><a href="learn-chinese-tea-by-the-stove.html">More Chinese small talk<span>hanziface.com</span></a></div>
 <div class="cta">Enjoyed this? Learn Chinese properly — <a href="free-chinese-lessons.html">start with 14 free full lessons →</a></div>
 </main>
-<footer>© 2026 HanziFace · Original characters inspired by Chinese folk clay art and public-domain Journey to the West & opera clown traditions. No copyrighted character designs or film stills used.</footer></body></html>
+<footer>© 2026 HanziFace · Original characters inspired by Chinese folk clay art and public-domain Journey to the West & opera clown traditions. No copyrighted character designs or film stills used.</footer><script>
+/* HanziFace anonymous visit probe: diagnostic only, 7-day TTL. Add ?hf_self=1 once to mark this browser as yours. */
+(function(){
+  try{
+    var K='hf_vid', S='hf_self_probe';
+    var vid=localStorage.getItem(K);
+    if(!vid){ vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem(K,vid); }
+    var q=new URLSearchParams(location.search);
+    if(q.get('hf_self')==='1') localStorage.setItem(S,'1');
+    var utm={source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||''};
+    var payload={v:1,vid:vid,page:location.pathname+location.search,ref:document.referrer||'',lang:navigator.language||'',tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),screen:(screen.width+'x'+screen.height),dpr:window.devicePixelRatio||1,self:localStorage.getItem(S)==='1',utm:utm,ts:Date.now()};
+    fetch('https://hanziface-ai-score.zzf200912.workers.dev/track',{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload),keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body></html>
